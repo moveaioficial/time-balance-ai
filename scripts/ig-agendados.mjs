@@ -83,7 +83,9 @@ async function publicar(item) {
   // Reel: a pasta tem um reel.mp4. Carrossel: 01.jpg, 02.mp4, 03.jpg... (fotos e vídeos na ordem do número).
   // A lista de arquivos vem do repositório; os arquivos em si são lidos do site.
   // post agendado depois que a vigília começou: atualiza a cópia do repositório para achar a pasta
-  if (!fs.existsSync(pasta)) { try { execSync('git pull --ff-only -q', { cwd: raiz, stdio: 'ignore' }); } catch {} }
+  // sempre atualiza a cópia do repositório antes de publicar: a vigília pode ter começado antes das imagens
+  // chegarem (caso de 30/11/2026, em que a pasta existia sem os JPGs e o post não saiu)
+  try { execSync('git fetch --depth=1 -q origin main && git reset --hard -q origin/main', { cwd: raiz, stdio: 'ignore' }); } catch {}
   const local = fs.existsSync(pasta) ? fs.readdirSync(pasta) : [];
   const reel = local.includes('reel.mp4');
   const itens = reel ? ['reel.mp4'] : local.filter(f => /^\d+\.(jpe?g|mp4)$/i.test(f)).sort();
@@ -115,6 +117,7 @@ async function publicar(item) {
 }
 
 let falhou = false, agenda = [];
+const rodadas = new Map();
 while (true) {
   agenda = await lerAgenda();
   const agora = Date.now();
@@ -129,7 +132,10 @@ while (true) {
       try { await publicar(item); break; }
       catch (e) {
         erro(`${item.slug}: tentativa ${tentativa} falhou: ${e.message}`);
-        if (tentativa === 3) falhou = true; else await sleep(60e3);
+        if (tentativa < 3) { await sleep(60e3); continue; }
+        // falhou 3 vezes: volta para a fila e tenta de novo nos próximos minutos (até 5 rodadas)
+        rodadas.set(item.slug, (rodadas.get(item.slug) || 0) + 1);
+        if (rodadas.get(item.slug) < 5) feitos.delete(item.slug); else falhou = true;
       }
     }
   }
