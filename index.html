@@ -96,11 +96,6 @@
   <div class="atmos" aria-hidden="true"></div>
 
   <!-- A linha: o traço da Move que atravessa o site -->
-  <div class="trilha" aria-hidden="true">
-    <svg id="trilha-svg"><path id="trilha-fantasma" /><path id="trilha-path" /></svg>
-    <div class="trilha-cabeca"></div>
-  </div>
-
   <header class="topo">
     <div class="topo-barra">
       <a href="#inicio" class="topo-logo" aria-label="Move AI, início">
@@ -150,7 +145,7 @@
     </section>
 
     <!-- 2. O PROBLEMA: a pesquisa no Google, percorrida com a rolagem -->
-    <section class="busca-sec" id="busca" data-ancora="dir" data-y="topo" data-atmos="roxo">
+    <section class="busca-sec" id="busca" data-atmos="roxo">
       <div class="busca-palco">
         <div class="busca-texto">
           <p class="rotulo">Agora mesmo</p>
@@ -182,58 +177,60 @@
 
     <!-- 3. O CAMINHO DO CLIENTE -->
     <section class="caminho" id="caminho" data-atmos="noite">
-      <div class="sec-cabeca" data-ancora="dir" data-y="base">
+      <div class="sec-cabeca">
         <p class="rotulo">E não para no Google</p>
         <h2 class="sec-titulo">Antes de te chamar, o cliente passa por <em>cinco lugares.</em></h2>
         <p class="sec-sub">Em cada um, a sua empresa ganha ou perde a confiança dele. A gente olha o caminho inteiro e mostra onde ele está travando.</p>
       </div>
-      <ol class="paradas" data-ancora="centro" data-y="topo">
-        <li class="parada" data-alvo><span class="parada-num">01</span><h3>Google</h3><p class="parada-acao">Busca pelo seu nome ou pelo que você faz.</p>
+      <div class="paradas-caixa">
+      <div class="paradas-fio" aria-hidden="true"><i></i></div>
+      <ol class="paradas">
+        <li class="parada"><span class="parada-num">01</span><h3>Google</h3><p class="parada-acao">Busca pelo seu nome ou pelo que você faz.</p>
           <div class="estados"><p class="estado parado"><b>Parado</b> Perfil sem foto, horário errado, avaliação sem resposta.</p><p class="estado movendo"><b>Em movimento</b> Perfil completo, fotos reais e cada avaliação respondida.</p></div></li>
-        <li class="parada" data-alvo><span class="parada-num">02</span><h3>Instagram</h3><p class="parada-acao">Confere se a empresa está viva.</p>
+        <li class="parada"><span class="parada-num">02</span><h3>Instagram</h3><p class="parada-acao">Confere se a empresa está viva.</p>
           <div class="estados"><p class="estado parado"><b>Parado</b> Último post de meses atrás, cada arte de um jeito.</p><p class="estado movendo"><b>Em movimento</b> Perfil com padrão visual e post bem feito.</p></div></li>
-        <li class="parada" data-alvo><span class="parada-num">03</span><h3>Marca</h3><p class="parada-acao">Forma a primeira impressão, antes de qualquer palavra.</p>
+        <li class="parada"><span class="parada-num">03</span><h3>Marca</h3><p class="parada-acao">Forma a primeira impressão, antes de qualquer palavra.</p>
           <div class="estados"><p class="estado parado"><b>Parado</b> Logo pixelado, uma cor no site e outra na fachada.</p><p class="estado movendo"><b>Em movimento</b> Uma identidade só, reconhecida em qualquer tela.</p></div></li>
-        <li class="parada" data-alvo><span class="parada-num">04</span><h3>Site</h3><p class="parada-acao">Procura o que você vende e se dá para confiar.</p>
+        <li class="parada"><span class="parada-num">04</span><h3>Site</h3><p class="parada-acao">Procura o que você vende e se dá para confiar.</p>
           <div class="estados"><p class="estado parado"><b>Parado</b> Demora para abrir no celular e não diz o que você faz.</p><p class="estado movendo"><b>Em movimento</b> Abre rápido, explica em segundos e leva ao contato.</p></div></li>
-        <li class="parada" data-alvo><span class="parada-num">05</span><h3>Conversa</h3><p class="parada-acao">Chama no WhatsApp ou vai embora.</p>
+        <li class="parada"><span class="parada-num">05</span><h3>Conversa</h3><p class="parada-acao">Chama no WhatsApp ou vai embora.</p>
           <div class="estados"><p class="estado parado"><b>Parado</b> Nenhum botão à vista e um caminho longo até você.</p><p class="estado movendo"><b>Em movimento</b> Contato a um toque, em todo lugar onde o cliente estiver.</p></div></li>
       </ol>
-      <span class="ancora-fim" data-ancora="centro" data-y="topo"></span>
+      </div>
     </section>
 
     <!-- 4. FRASE DE IMPACTO: responde à abertura -->
-    <section class="frase" data-ancora="dir" data-y="topo" data-circula=".fr-3" data-atmos="azul">
+    <section class="frase" data-atmos="azul">
       <h2 class="frase-texto">
         <span class="ht fr-1">A SUA EMPRESA</span>
         <span class="ht fr-2">TAMBÉM NÃO PRECISA FICAR</span>
-        <span class="ht fr-3">PARADA<i class="ponto-final">.</i></span>
+        <span class="ht fr-3">PARADA<i class="ponto-final">.</i><svg class="fr-circulo" aria-hidden="true"><path pathLength="1" /></svg></span>
       </h2>
     </section>
 
     <!-- 5. COMO A GENTE MOVE: cards que viram -->
-    <section class="metodo" id="metodo" data-ancora="esq" data-y="topo" data-off="70" data-atmos="papel">
+    <section class="metodo" id="metodo" data-atmos="papel">
       <div class="sec-cabeca">
         <p class="rotulo">Como a gente move</p>
         <h2 class="sec-titulo">Três etapas, <em>sem surpresa no caminho.</em></h2>
         <p class="sec-sub">Primeiro a gente entende onde a sua empresa está. Depois combina com você o que mexer. Só então coloca a mão na massa.</p>
       </div>
-      <div class="etapas" data-ancora="esq" data-y="base">
-        <article class="etapa" data-alvo>
+      <div class="etapas">
+        <article class="etapa">
           <img class="etapa-foto" src="/etapas/analise.webp" alt="Busca de cafeteria com mapa e avaliações" width="640" height="853" loading="lazy" decoding="async" />
           <p class="etapa-kicker"><span>Etapa 01</span><span>Ler</span></p>
           <h3>Análise</h3>
           <p class="etapa-lead">Olhamos a sua empresa do jeito que o cliente olha.</p>
           <ul><li>Google: fotos, horários e avaliações</li><li>Instagram: frequência e padrão visual</li><li>Site e concorrência: quem aparece na frente e por quê</li></ul>
         </article>
-        <article class="etapa" data-alvo>
+        <article class="etapa">
           <img class="etapa-foto" src="/etapas/plano.webp" alt="Quadro com as prioridades da cafeteria" width="640" height="853" loading="lazy" decoding="async" />
           <p class="etapa-kicker"><span>Etapa 02</span><span>Decidir</span></p>
           <h3>Plano</h3>
           <p class="etapa-lead">Você recebe por escrito o que mexer primeiro.</p>
           <ul><li>Prioridades em ordem de impacto no negócio</li><li>O que pode ficar para depois</li><li>Prazo e valor fechados antes de começar</li></ul>
         </article>
-        <article class="etapa" data-alvo>
+        <article class="etapa">
           <img class="etapa-foto" src="/etapas/movimento.webp" alt="Cliente chamando a cafeteria pelo celular" width="640" height="853" loading="lazy" decoding="async" />
           <p class="etapa-kicker"><span>Etapa 03</span><span>Mover</span></p>
           <h3>Movimento</h3>
@@ -248,7 +245,7 @@
     <section class="precos" id="precos" data-atmos="noite"></section>
 
     <!-- 7. DÚVIDAS -->
-    <section class="faq" id="faq" data-ancora="esq" data-y="base" data-off="-120" data-atmos="roxo">
+    <section class="faq" id="faq" data-atmos="roxo">
       <div class="faq-painel">
         <div class="faq-cabeca">
           <p class="rotulo">Dúvidas</p>

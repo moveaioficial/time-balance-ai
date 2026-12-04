@@ -56,17 +56,23 @@ export function iniciarPrecos() {
     </div>
 
     <div class="pr-isca" id="analise">
-      <div>
+      <div class="pr-isca-texto">
+        <p class="pr-isca-rotulo"><span aria-hidden="true"></span>Análise gratuita</p>
         <h3>${esc(P.isca.titulo)}</h3>
         <p>${esc(P.isca.texto)}</p>
+        <ul class="pr-isca-olha" aria-label="O que a gente olha">
+          <li>Google</li><li>Instagram</li><li>Site</li><li>Marca</li>
+        </ul>
       </div>
       <form class="pr-form" novalidate>
-        <label>Nome<input name="nome" autocomplete="name" required></label>
-        <label>WhatsApp<input name="whats" type="tel" autocomplete="tel" inputmode="tel" required></label>
-        <label>Empresa<input name="empresa" autocomplete="organization" required></label>
-        <label>Cidade<input name="cidade" autocomplete="address-level2" required></label>
-        <button class="btn" type="submit">Quero minha análise gratuita <span class="seta">→</span></button>
+        <p class="pr-form-cabeca">Conta pra gente <b>em 30 segundos</b></p>
+        <label class="pr-campo"><input name="nome" autocomplete="name" placeholder=" " required><span>Seu nome</span></label>
+        <label class="pr-campo"><input name="whats" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " required><span>WhatsApp</span></label>
+        <label class="pr-campo"><input name="empresa" autocomplete="organization" placeholder=" " required><span>Empresa</span></label>
+        <label class="pr-campo"><input name="cidade" autocomplete="address-level2" placeholder=" " required><span>Cidade</span></label>
         <p class="pr-erro" role="alert" hidden>Preencha os quatro campos.</p>
+        <button class="btn" type="submit">Quero minha análise gratuita <span class="seta">→</span></button>
+        <p class="pr-form-nota">Você confirma o envio no WhatsApp e a gente responde em até 24 horas úteis. Seus dados servem só para esta análise (<a href="/politica-de-privacidade">política de privacidade</a>).</p>
       </form>
     </div>`;
 

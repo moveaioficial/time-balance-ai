@@ -62,18 +62,18 @@ $$('a[href^="#"]').forEach((a) =>
 );
 
 /* ---------- atmosferas: a cor do fundo muda com a rolagem ---------- */
-const escuro = { "--fg": "#f4f1ec", "--muted": "rgba(244,241,236,0.72)", "--dim": "rgba(244,241,236,0.46)", "--line": "rgba(244,241,236,0.14)" };
+const escuro = { "--fg": "#f4f1ec", "--muted": "rgba(244,241,236,0.72)", "--dim": "rgba(244,241,236,0.54)", "--line": "rgba(244,241,236,0.14)" };
 const PAL = {
   noite: { tema: "escuro", v: { ...escuro, "--bg": "#0a0710", "--surface": "rgba(255,255,255,0.045)", "--acento": "#b58cf0", "--trilha": "#00c3d0", "--glow": "rgba(91,31,142,0.32)" } },
   roxo: { tema: "escuro", v: { ...escuro, "--bg": "#2a0b47", "--surface": "rgba(255,255,255,0.06)", "--acento": "#d4b6ff", "--trilha": "#00c3d0", "--glow": "rgba(0,195,208,0.16)" } },
   azul: { tema: "escuro", v: { ...escuro, "--bg": "#0c2a5e", "--surface": "rgba(255,255,255,0.06)", "--acento": "#7fe9f0", "--trilha": "#00c3d0", "--glow": "rgba(164,92,255,0.24)" } },
-  papel: { tema: "claro", v: { "--fg": "#140f1c", "--muted": "rgba(20,15,28,0.68)", "--dim": "rgba(20,15,28,0.45)", "--line": "rgba(20,15,28,0.13)", "--bg": "#f2efe9", "--surface": "#fbfaf7", "--acento": "#5b1f8e", "--trilha": "#5b1f8e", "--glow": "rgba(0,195,208,0.10)" } },
+  papel: { tema: "claro", v: { "--fg": "#140f1c", "--muted": "rgba(20,15,28,0.68)", "--dim": "rgba(20,15,28,0.6)", "--line": "rgba(20,15,28,0.13)", "--bg": "#f2efe9", "--surface": "#fbfaf7", "--acento": "#5b1f8e", "--trilha": "#5b1f8e", "--glow": "rgba(0,195,208,0.10)" } },
 };
 const paraNum = (c) => (c.startsWith("#") ? [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16), 1] : c.match(/[\d.]+/g).map(Number));
 Object.entries(PAL).forEach(([nome, p]) => ((p.nome = nome), (p.n = Object.fromEntries(Object.entries(p.v).map(([k, c]) => [k, paraNum(c)])))));
 const atmos = (() => {
   const secoes = $$("[data-atmos]");
-  let viradas = [], ultimo = "";
+  let viradas = [], ultimo = "", feito = {};
   function medir() {
     viradas = [];
     secoes.forEach((sec, i) => {
@@ -91,21 +91,24 @@ const atmos = (() => {
       if (y > v.ini) { de = v.de; para = v.para; t = (y - v.ini) / (v.fim - v.ini); }
       break;
     }
-    const e = t * t * (3 - 2 * t);
+    // 40 passos por virada bastam ao olho e poupam o navegador de recalcular a página a cada quadro
+    const e = Math.round(t * t * (3 - 2 * t) * 40) / 40;
     const chave = de === para ? para.nome : `${de.nome}>${para.nome}:${e.toFixed(3)}`;
     if (chave === ultimo) return;
     ultimo = chave;
     for (const k in de.n) {
       const a = de.n[k], b = para.n[k];
       const m = a.map((x, i) => x + (b[i] - x) * e);
-      raiz.style.setProperty(k, `rgba(${m[0] | 0},${m[1] | 0},${m[2] | 0},${m[3].toFixed(3)})`);
+      const v = `rgba(${m[0] | 0},${m[1] | 0},${m[2] | 0},${m[3].toFixed(3)})`;
+      if (feito[k] !== v) { feito[k] = v; raiz.style.setProperty(k, v); }
     }
-    raiz.dataset.tema = e < 0.5 ? de.tema : para.tema;
+    const tema = e < 0.5 ? de.tema : para.tema;
+    if (raiz.dataset.tema !== tema) raiz.dataset.tema = tema;
   }
   return { medir, aplicar };
 })();
 atmos.medir(); atmos.aplicar();
-gsap.ticker.add(atmos.aplicar);
+addEventListener("scroll", atmos.aplicar, { passive: true }); // só quando a página rola, não a cada quadro
 ScrollTrigger.addEventListener("refresh", atmos.medir);
 
 /* ---------- fonte larga: cada letra vira um span com largura e peso próprios ---------- */
@@ -257,265 +260,44 @@ if (reduzido) {
   }, { threshold: 0.25 }).observe(serp);
 }
 
-/* ---------- a linha: nasce do ponto ciano do "PARADO." e passeia pelo site ---------- */
-const trilha = (() => {
-  const wrap = $(".trilha"), svg = $("#trilha-svg");
-  const path = $("#trilha-path"), fantasma = $("#trilha-fantasma"), cabeca = $(".trilha-cabeca");
-  const ponto = $(".ht-3 .ponto-final");
-  const ancoras = $$("[data-ancora]");
-  const alvosEl = $$("[data-alvo]");
-  let tabela = [], ymax = [], total = 0, atual = 0, ligada = reduzido, alvos = [], obst = [], partiu = false;
+/* ---------- paradas: um fio que se preenche com a rolagem e acende cada parada ----------
+   só transform (scaleY) e uma classe por parada: nada recalcula a página a cada quadro */
+const paradas = $(".paradas"), fio = $(".paradas-fio"), fioCor = $(".paradas-fio i");
+if (paradas && fio) {
+  const itens = $$(".parada", paradas);
+  // o fio vai do ponto da primeira parada ao da última
+  const medirFio = () => {
+    const ref = paradas.parentElement.getBoundingClientRect(), a = itens[0].getBoundingClientRect(), b = itens[itens.length - 1].getBoundingClientRect();
+    fio.style.top = a.top - ref.top + 28 + "px";
+    fio.style.height = b.top - a.top + "px";
+  };
+  medirFio();
+  ScrollTrigger.addEventListener("refreshInit", medirFio);
+  if (reduzido) gsap.set(fioCor, { scaleY: 1 });
+  else gsap.fromTo(fioCor, { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: fio, start: "top 62%", end: "bottom 62%", scrub: true } });
+  itens.forEach((el) => ScrollTrigger.create({ trigger: el, start: "top 62%", toggleClass: { targets: el, className: "movida" } }));
+}
+$$(".etapa").forEach((el) => ScrollTrigger.create({ trigger: el, start: "top 75%", once: true, onEnter: () => el.classList.add("tocado") }));
 
-  // as entradas deixam o texto deslocado até aparecer; a linha mede o lugar final
-  const desvio = (el) => { let s = 0; for (let e = el; e && e !== document.body; e = e.parentElement) if (e._gsap) s += +gsap.getProperty(e, "y") || 0; return s; };
-  function lerObstaculos() {
-    const sel = "h1,h2,h3,p,li,.btn,.link-seta,.serp,.flip,.estado,.hero-acoes,.frase-texto > span";
-    obst = $$(sel).filter((el) => !el.closest(".intro, .trilha, .rodape, .topo, .faq-lista") && !el.matches(".frase-texto")).map((el) => {
-      const r = el.getBoundingClientRect(), d = desvio(el);
-      return [r.left - 18, r.right + 18, r.top + scrollY - d - 18, r.bottom + scrollY - d + 18, el];
-    }).filter((o) => o[1] - o[0] > 4);
-  }
-  const bate = (pts) => pts.some(([x, y]) => obst.some((o) => x > o[0] && x < o[1] && y > o[2] && y < o[3]));
-  const suave = (t) => t * t * (3 - 2 * t);
-
-  // trecho vertical: ondula para dentro da página onde há espaço livre
-  function vertical(a, b, W, reto) {
-    const H = b.y - a.y;
-    if (H <= 2 || reto) return [[b.x, b.y]];
-    const dentro = a.x > W * 0.6 ? -1 : a.x < W * 0.4 ? 1 : 0;
-    const n = Math.max(1, Math.round(H / rnd(220, 380)));
-    const out = [];
-    for (let k = 0; k < n; k++) {
-      const y0 = a.y + (H * k) / n, y1 = a.y + (H * (k + 1)) / n;
-      let amp = rnd(60, Math.min(W * 0.26, 320)) * (dentro || (k % 2 ? 1 : -1));
-      const torce = rnd(-0.4, 0.4);
-      let seg;
-      for (let tent = 0; tent < 6; tent++) {
-        seg = [];
-        for (let y = y0 + 6; y <= y1; y += 6) {
-          const t = (y - y0) / (y1 - y0);
-          seg.push([a.x + amp * (Math.sin(Math.PI * t) + torce * Math.sin(2 * Math.PI * t)), y]);
-        }
-        if (!bate(seg)) break;
-        amp *= tent === 4 ? 0 : 0.6;
-      }
-      out.push(...seg);
-    }
-    out.push([b.x, b.y]);
-    return out;
-  }
-  // travessia: curva livre, com uma laçada quando o espaço deixa
-  function cruzar(a, b, semLaco) {
-    const gap = Math.max(40, b.y - a.y), dir = Math.sign(b.x - a.x) || 1;
-    const amostra = (r) => {
-      const pts = [];
-      for (let i = 1; i <= 100; i++) {
-        const t = i / 100, u = 1 - t, dy = gap * 0.5;
-        let x = u * u * u * a.x + 3 * u * u * t * a.x + 3 * u * t * t * b.x + t * t * t * b.x;
-        let y = u * u * u * a.y + 3 * u * u * t * (a.y + dy) + 3 * u * t * t * (b.y - dy) + t * t * t * b.y;
-        if (r && t > 0.3 && t < 0.7) { const s = suave((t - 0.3) / 0.4); x += r * Math.sin(2 * Math.PI * s) * dir; y -= r * (1 - Math.cos(2 * Math.PI * s)) * 0.9; }
-        pts.push([x, y]);
-      }
-      return pts;
-    };
-    const raios = semLaco ? [0] : [Math.min(90, gap * 0.28), Math.min(45, gap * 0.16), 0];
-    for (const r of raios) { const p = amostra(r); if (!bate(p) || !r) return p; }
-  }
-  // a volta em torno de "PARADA", medida com as letras já esticadas
-  function medirCirculo(linhaEl) {
-    const chs = $$(".ch", linhaEl), esp = chs.findIndex((c) => c.classList.contains("esp"));
-    const palavra = [...chs.slice(esp + 1), $(".ponto-final", linhaEl)].filter(Boolean);
-    const guarda = palavra.map((c) => [c._w, c._g]);
-    palavra.forEach((c) => { if (c._bw) { c._w = c._bw; c._g = c._bg; pinta(c); } });
-    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    palavra.forEach((c) => { const r = c.getBoundingClientRect(); x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right); y0 = Math.min(y0, r.top); y1 = Math.max(y1, r.bottom); });
-    palavra.forEach((c, i) => { if (c._bw) { [c._w, c._g] = guarda[i]; pinta(c); } });
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + scrollY;
-    const N = 4.5, a = (x1 - x0) / 2, b = (y1 - y0) * 0.43, rx = a + Math.max(26, a * 0.08), ry = b / Math.pow(1 - Math.pow(a / rx, N), 1 / N) + 6;
-    return { tipo: "circulo", cx, cy: cy + (y1 - y0) * 0.05, rx, ry };
-  }
-  function elipse(c) {
-    const pts = [], voltas = 1.08, n = 180;
-    for (let i = 0; i <= n; i++) {
-      const th = -(i / n) * Math.PI * 2 * voltas, k = 1 + 0.025 * Math.sin(th * 3) + 0.035 * (i / n);
-      const co = Math.cos(th), si = Math.sin(th), e = 2 / 4.5;
-      pts.push([c.cx + Math.sign(co) * Math.pow(Math.abs(co), e) * c.rx * k, c.cy + Math.sign(si) * Math.pow(Math.abs(si), e) * c.ry * k]);
-    }
-    [c.fx, c.fy] = pts[pts.length - 1];
-    return pts;
-  }
-
-  // onde o quadradinho do ponto final está pintado (o span é maior que o glifo)
-  let tamanhoPonto = 12, inicioY = 0, fimScroll = 1e9;
-  function medirPonto() {
-    const guarda = letrasHero.map((c) => [c._w, c._g]);
-    letrasHero.forEach((c) => { c._w = c._bw; c._g = c._bg; pinta(c); });
-    const r = ponto.getBoundingClientRect(), cs = getComputedStyle(ponto.parentElement), fs = parseFloat(cs.fontSize);
-    letrasHero.forEach((c, i) => { [c._w, c._g] = guarda[i]; pinta(c); });
-    const c = document.createElement("canvas").getContext("2d");
-    try { c.fontStretch = "extra-expanded"; } catch (e) {}
-    c.font = `900 ${fs}px Anybody`;
-    const m = c.measureText(".");
-    if (!m.fontBoundingBoxAscent) return { x: r.left + r.width / 2, y: r.top + r.height * 0.72, lado: fs * 0.16 };
-    const base = r.top + (r.height - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
-    const gw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, gh = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-    return { x: r.left + (r.width - m.width) / 2 + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2 + m.width / 2 - m.width / 2, y: base - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2, lado: Math.max(gw, gh) };
-  }
-  function construir() {
-    wrap.style.height = "0px";
-    const H = document.documentElement.scrollHeight, W = document.documentElement.clientWidth;
-    wrap.style.height = H + "px";
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    lerObstaculos();
-    const estreito = W < 900, margem = estreito ? 10 : 26;
-    const gp = medirPonto();
-    tamanhoPonto = gp.lado; inicioY = gp.y + scrollY;
-    const pts = [{ x: gp.x, y: gp.y + scrollY }];
-    ancoras.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      const y = (el.dataset.y === "base" ? r.bottom + scrollY + 30 : r.top + scrollY - 10) + (+el.dataset.off || 0) - desvio(el);
-      let lado = el.dataset.ancora;
-      if (estreito && lado === "centro" && !el.matches(".analise")) lado = "esq";
-      if (estreito && el.matches(".paradas")) { pts.push({ x: 30, y, reto: true }); return; }
-      const x = lado === "esq" ? margem : lado === "dir" ? W - margem : W / 2;
-      pts.push({ x, y, reto: el.matches(".paradas, .analise") });
-      if (el.dataset.circula) { const c = medirCirculo($(el.dataset.circula, el)); pts.push(c, { x, y: c.cy + c.ry + 60 }); }
-    });
-    let chegada = [];
-    const btn = $(".analise .btn");
-    if (btn) {
-      const br = btn.getBoundingClientRect(), dv = desvio(btn), bb = br.bottom + scrollY - dv, cy = (br.top + br.bottom) / 2 + scrollY - dv, cx = (br.left + br.right) / 2;
-      const xd = W - margem, acoes = btn.parentElement;
-      const fora = obst.filter((o) => o[4] !== btn && o[4] !== acoes);
-      const livre = (p) => !p.some(([px, py]) => fora.some((o) => px > o[0] && px < o[1] && py > o[2] && py < o[3]));
-      const curva = (a, c1, c2, e) => Array.from({ length: 80 }, (_, i) => {
-        const t = (i + 1) / 80, u = 1 - t;
-        return [u * u * u * a[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * e[0], u * u * u * a[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * e[1]];
-      });
-      // por baixo: desce pela direita, faz a curva sob os botões e sobe até o centro do botão
-      const yA = bb + 64, porBaixo = curva([xd, yA], [xd, yA + 70], [cx, bb + 118], [cx, bb + 16]);
-      // pelo lado (quando o link de e-mail fica embaixo do botão, no celular)
-      const yB = cy + 36, peloLado = curva([xd, yB], [xd, yB + 46], [br.right + 64, cy], [br.right + 16, cy]);
-      const lado = !livre(porBaixo) && livre(peloLado);
-      pts.push({ x: xd, y: lado ? yB : yA });
-      chegada = lado ? peloLado : porBaixo;
-    } else {
-      // sem a seção da análise, a linha termina desenhando o "m" da Move embaixo das dúvidas:
-      // dois arcos e a perna da direita descendo mais, como no símbolo
-      const faq = $(".faq");
-      if (faq) {
-        const fr = faq.getBoundingClientRect(), r = estreito ? 16 : 24, alto = estreito ? 44 : 64;
-        const yb = fr.bottom + scrollY - (estreito ? 70 : 90), yt = yb - alto, x0 = W / 2 - 2 * r;
-        pts.push({ x: x0, y: yb, reto: true });
-        const reta = (a, b, n = 24) => Array.from({ length: n }, (_, i) => [a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n]);
-        const arco = (cx) => Array.from({ length: 40 }, (_, i) => { const t = Math.PI * (1 - (i + 1) / 40); return [cx + r * Math.cos(t), yt + r - r * Math.sin(t)]; });
-        chegada = [
-          ...reta([x0, yb], [x0, yt + r]), ...arco(x0 + r),
-          ...reta([x0 + 2 * r, yt + r], [x0 + 2 * r, yb]), ...reta([x0 + 2 * r, yb], [x0 + 2 * r, yt + r]),
-          ...arco(x0 + 3 * r), ...reta([x0 + 4 * r, yt + r], [x0 + 4 * r, yb + (estreito ? 22 : 34)]),
-        ];
-      }
-    }
-    const amostras = [[pts[0].x, pts[0].y]];
-    let volta = null;
-    for (let i = 1; i < pts.length; i++) {
-      const b = pts[i];
-      let a = pts[i - 1];
-      if (a.tipo === "circulo") a = { x: a.fx, y: a.fy };
-      if (b.tipo === "circulo") { amostras.push(...cruzar(a, { x: b.cx + b.rx, y: b.cy }, true)); volta = [amostras.length - 1]; amostras.push(...elipse(b)); volta.push(amostras.length - 1); continue; }
-      amostras.push(...(i === 1 || Math.abs(a.x - b.x) >= 2 ? cruzar(a, b) : vertical(a, b, W, a.reto)));
-    }
-    amostras.push(...chegada);
-    fimScroll = H - innerHeight - 4;
-    pontosTxt = amostras.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`);
-    fantasma.setAttribute("d", "M" + pontosTxt.join("L"));
-    tabela = []; ymax = []; total = 0;
-    amostras.forEach(([x, y], i) => {
-      if (i) total += Math.hypot(x - amostras[i - 1][0], y - amostras[i - 1][1]);
-      tabela.push([total, x, y]);
-      ymax.push(Math.max(y, i ? ymax[i - 1] : y));
-    });
-    trechoVolta = volta ? [tabela[volta[0]][0], tabela[volta[1]][0]] : null;
-    alvos = alvosEl.map((el) => ({ el, y: el.getBoundingClientRect().top + scrollY - desvio(el) + 30 }));
-  }
-
-  function noComprimento(L) {
-    let lo = 0, hi = tabela.length - 1;
-    while (lo < hi) { const m = (lo + hi) >> 1; tabela[m][0] < L ? (lo = m + 1) : (hi = m); }
-    const b = tabela[lo], a = tabela[Math.max(0, lo - 1)], f = b[0] - a[0] ? (L - a[0]) / (b[0] - a[0]) : 0;
-    return [a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, lo];
-  }
-  function comprimentoNoY(y) {
-    let lo = 0, hi = ymax.length - 1;
-    while (lo < hi) { const m = (lo + hi) >> 1; ymax[m] < y ? (lo = m + 1) : (hi = m); }
-    return tabela[lo][0];
-  }
-  function comprimentoNoYExato(y) {
-    let lo = 0, hi = ymax.length - 1;
-    while (lo < hi) { const m = (lo + hi) >> 1; ymax[m] < y ? (lo = m + 1) : (hi = m); }
-    if (!lo) return 0;
-    const a = tabela[lo - 1], b = tabela[lo], f = b[2] - a[2] ? (y - a[2]) / (b[2] - a[2]) : 1;
-    return a[0] + (b[0] - a[0]) * Math.max(0, Math.min(1, f));
-  }
-  let ultimoOffset = -1, pontosTxt = [], trechoVolta = null;
-  function quadro() {
-    if (!tabela.length) return;
-    const f = Math.max(0, 1 - scrollY / (innerHeight * 0.6)), celular = innerWidth < 900;
-    let yAlvo = scrollY + innerHeight * 0.62 + (inicioY - innerHeight * 0.62) * f;
-    // no celular a linha corre reta pela borda; se acompanhasse a rolagem ponto a ponto, pareceria parada.
-    // Ela avança em trechos de meia tela e se desenha com animação a cada trecho.
-    if (celular) { const passo = innerHeight * 0.45; yAlvo = Math.max(inicioY, Math.floor((yAlvo + innerHeight * 0.2 * (1 - f)) / passo) * passo); }
-    let alvo = ligada ? (scrollY >= fimScroll ? total : comprimentoNoY(yAlvo)) : 0;
-    if (congelaY !== null) { if (!rolouDeVerdade && Math.abs(scrollY - congelaY) < 400) alvo = atual; else congelaY = null; }
-    let passo = (alvo - atual) * (reduzido ? 1 : celular ? 0.06 : 0.12);
-    // a volta em "PARADA" se desenha devagar, em cerca de 3 s, para dar tempo de ver a palavra destacada
-    if (!reduzido && trechoVolta && atual > trechoVolta[0] - 30 && atual < trechoVolta[1]) {
-      const lim = (trechoVolta[1] - trechoVolta[0]) / ((celular ? 3.4 : 2.8) * 60);
-      passo = Math.max(-lim * 4, Math.min(lim, passo));
-    }
-    const novo = atual + passo;
-    if (Math.abs(novo - atual) < 0.05 && ultimoOffset >= 0) return; // parado: não mexe no DOM
-    atual = novo;
-    ultimoOffset = atual;
-    const [x, y, i] = noComprimento(atual);
-    // desenha só o trecho já percorrido; o tracejado do SVG (stroke-dasharray) falha
-    // em alguns celulares numa linha tão longa e mostrava o caminho inteiro
-    path.setAttribute("d", i > 0 && atual > 0.5 ? "M" + pontosTxt.slice(0, i).join("L") + `L${x.toFixed(1)},${y.toFixed(1)}` : "");
-    cabeca.style.transform = `translate(${x}px, ${y}px)`;
-    // o ponto sai do lugar e vira a cabeça da linha: começa quadrado, do tamanho do ponto, e vai virando bolinha
-    const andando = ligada && atual > 1.5;
-    if (andando !== partiu) { partiu = andando; ponto.classList.toggle("partiu", andando); cabeca.classList.toggle("on", andando); }
-    const k = Math.min(1, atual / 90), lado = tamanhoPonto + (12 - tamanhoPonto) * k;
-    cabeca.style.width = cabeca.style.height = lado + "px";
-    cabeca.style.margin = `${-lado / 2}px 0 0 ${-lado / 2}px`;
-    cabeca.style.borderRadius = k * 50 + "%";
-    cabeca.style.setProperty("--brilho", k);
-    alvos.forEach(({ el, y: ya }) => {
-      const passou = y >= ya;
-      el.classList.toggle("tocado", passou);
-      if (el.classList.contains("parada")) el.classList.toggle("movida", passou);
-    });
-  }
-
-  // quando o conteúdo muda de altura (ex.: abrir uma pergunta do FAQ), a linha é refeita sem animar:
-  // a cabeça fica na mesma altura da página e só volta a andar quando a pessoa rolar
-  let congelaY = null, rolouDeVerdade = false;
-  // só rolagem feita pela pessoa solta a linha; o clique no FAQ pode mexer um pouco no scroll sozinho
-  const soltar = () => { if (congelaY !== null) rolouDeVerdade = true; };
-  addEventListener("wheel", soltar, { passive: true });
-  addEventListener("touchmove", soltar, { passive: true });
-  addEventListener("keydown", (e) => { if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(e.key) || (e.key === " " && !e.target.closest("summary, button, a, input"))) soltar(); });
-  ScrollTrigger.addEventListener("refresh", () => {
-    const yAntes = porConteudo && ligada && tabela.length ? noComprimento(atual)[1] : null;
-    construir(); ultimoOffset = -1; lenis?.resize();
-    if (yAntes !== null) { atual = comprimentoNoYExato(yAntes); congelaY = scrollY; rolouDeVerdade = false; }
-    porConteudo = false;
-  });
-  addEventListener("load", () => ScrollTrigger.refresh());
-  gsap.ticker.add(quadro);
-  construir();
-  return { ligar: () => (ligada = true) };
-})();
+/* ---------- círculo à mão em volta de "PARADA" ---------- */
+const circulo = $(".fr-circulo path");
+if (circulo) {
+  // o traço é refeito no tamanho real da palavra: assim a espessura fica igual em toda a volta
+  const svgC = circulo.ownerSVGElement;
+  const LACO = [[12, 14], [26, 5, 60, 2, 82, 6], [97, 9, 100, 20, 92, 28], [82, 37, 46, 40, 22, 35], [6, 31, 1, 22, 9, 15], [16, 9, 30, 6, 46, 5]];
+  const desenhar = () => {
+    const w = svgC.clientWidth, h = svgC.clientHeight;
+    if (!w || !h) return;
+    const P = (x, y) => `${((x / 100) * w).toFixed(1)} ${((y / 40) * h).toFixed(1)}`;
+    svgC.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    circulo.setAttribute("d", "M" + P(...LACO[0]) + LACO.slice(1).map((c) => ` C ${P(c[0], c[1])}, ${P(c[2], c[3])}, ${P(c[4], c[5])}`).join(""));
+  };
+  desenhar();
+  new ResizeObserver(desenhar).observe(svgC); // acompanha a palavra enquanto as letras esticam
+  if (reduzido) gsap.set(circulo, { strokeDashoffset: 0 });
+  else gsap.fromTo(circulo, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut", scrollTrigger: { trigger: ".fr-3", start: "top 70%", once: true } });
+}
+const trilha = { ligar() {} };
 
 /* ---------- intro ou entrada direta ---------- */
 function semIntro() { $("#intro")?.remove(); raiz.classList.remove("com-intro"); lenis?.start(); entradaHero(); }
