@@ -89,7 +89,7 @@ async function publicar(item) {
   const local = fs.existsSync(pasta) ? fs.readdirSync(pasta) : [];
   const reel = local.includes('reel.mp4');
   const itens = reel ? ['reel.mp4'] : local.filter(f => /^\d+\.(jpe?g|mp4)$/i.test(f)).sort();
-  if (!reel && (itens.length < 2 || itens.length > 20)) throw new Error(`precisa de 2 a 20 itens (JPEG ou MP4), achei ${itens.length}`);
+  if (!reel && (itens.length < 1 || itens.length > 20)) throw new Error(`precisa de 1 a 20 itens (JPEG ou MP4), achei ${itens.length}`);
   const urls = itens.map(f => `${BASE}/ig/${item.slug}/${f}`);
   for (const u of urls) {
     const r = await fetch(u, { method: 'HEAD' });
@@ -101,6 +101,9 @@ async function publicar(item) {
     const dados = { media_type: 'REELS', video_url: urls[0], caption: legenda, share_to_feed: 'false' };
     if (local.includes('capa.jpg')) dados.cover_url = `${BASE}/ig/${item.slug}/capa.jpg`;
     criacao = (await call('POST', `${id}/media`, dados)).id;
+  } else if (itens.length === 1 && /\.jpe?g$/i.test(itens[0])) {
+    // post de uma imagem só (ex.: felicitação de Natal e Ano Novo)
+    criacao = (await call('POST', `${id}/media`, { image_url: urls[0], caption: legenda })).id;
   } else {
     const filhos = [];
     for (const u of urls) {
