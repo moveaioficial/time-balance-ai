@@ -18,7 +18,9 @@ export function iniciarPrecos() {
       <h3>${esc(p.nome)}</h3>
       <p class="pr-frase">${esc(p.frase)}</p>
       ${valor(p)}
+      ${p.ancora ? `<p class="pr-ancora">${esc(p.ancora)}</p>` : ""}
       ${lista(p.itens)}
+      <p class="pr-suporte">${esc(p.suporte)}</p>
       <p class="pr-prazo">${esc(p.prazo)}</p>
       ${botao(`Olá! Vim pelo site da Move AI e quero o pacote ${p.nome}.`, p.destaque)}
     </article>`).join("");
@@ -43,6 +45,7 @@ export function iniciarPrecos() {
           ${a.niveis.map((n) => `
             <article class="pr-avulso">
               <h4>${esc(n.nome)}</h4>
+              <p class="pr-dor">${esc(n.dor)}</p>
               ${lista(n.itens)}
               ${valor(n)}
               ${botao(`Olá! Vim pelo site da Move AI e quero o serviço ${a.nome}: ${n.nome}.`, false)}

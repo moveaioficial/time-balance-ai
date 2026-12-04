@@ -771,3 +771,10 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 }
 @media (max-width: 520px) { .pr-form { grid-template-columns: 1fr; } }
 .pr-painel[hidden] { display: none; }
+
+.pr-ancora { margin-top: -6px; font-size: 13.5px; color: var(--cyan); font-weight: 500; }
+.pr-suporte { display: flex; gap: 8px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); font-size: 14px; line-height: 1.4; color: var(--fg); }
+.pr-suporte::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--cyan); }
+.pr-alvo .pr-suporte { background: rgba(0, 195, 208, 0.12); color: #f4f1ec; }
+.pr-dor { font: 500 16px/1.4 var(--display); letter-spacing: -0.01em; color: var(--fg); padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.pr-avulso .pr-preco { margin-top: auto; }
