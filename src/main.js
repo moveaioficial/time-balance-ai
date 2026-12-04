@@ -196,17 +196,17 @@ function ondaToque() {
 /* ---------- o problema: a pesquisa roda sozinha, sem prender a rolagem ---------- */
 // empresas, notas e números fictícios (a tela avisa isso)
 const SEGMENTOS = [
-  { q: "dentista perto de mim", cat: "Dentista", emp: [
+  { q: "dentista perto de mim", cat: "Dentista", foto: "dent", emp: [
     ["Odonto Prisma", "4,9", 312, "Centro", "Fecha às 20h", "#5b1f8e"], ["Clínica Lumiar", "4,8", 205, "Vila Augusta", "Fecha às 19h", "#225c9e"],
     ["Instituto Arco Odontologia", "4,8", 167, "Macedo", "Fecha às 18h", "#0a7d86"], ["Sorrisa Clínica Dental", "4,7", 140, "Gopoúva", "Fecha às 19h", "#7b3fbf"],
     ["Dentalis Vila Rio", "4,7", 98, "Vila Rio", "Fecha às 18h", "#2f6fd0"], ["OdontoNorte 24h", "4,6", 233, "Bonsucesso", "Aberto 24 horas", "#3a0a5d"],
     ["Clínica Bem Dental", "4,6", 76, "Maia", "Fecha às 17h", "#1e6f9e"], ["Ortho Picanço", "4,5", 54, "Picanço", "Fecha às 18h", "#6a2fa0"] ] },
-  { q: "cabeleireiro aberto agora", cat: "Cabeleireiro", emp: [
+  { q: "cabeleireiro aberto agora", cat: "Cabeleireiro", foto: "cab", emp: [
     ["Studio Lume Cabelos", "4,9", 268, "Centro", "Fecha às 21h", "#7b3fbf"], ["Atelier Fio de Ouro", "4,8", 190, "Vila Augusta", "Fecha às 20h", "#225c9e"],
     ["Espaço Trama Hair", "4,8", 143, "Macedo", "Fecha às 19h", "#0a7d86"], ["Salão Nuance", "4,7", 121, "Maia", "Fecha às 20h", "#5b1f8e"],
     ["Corte Fino Studio", "4,7", 88, "Gopoúva", "Fecha às 19h", "#2f6fd0"], ["Casa Mecha", "4,6", 65, "Vila Rio", "Fecha às 18h", "#3a0a5d"],
     ["Studio Vértice", "4,6", 47, "Picanço", "Fecha às 20h", "#1e6f9e"] ] },
-  { q: "doceria para encomenda", cat: "Doceria", emp: [
+  { q: "doceria para encomenda", cat: "Doceria", foto: "doce", emp: [
     ["Doce Alecrim", "4,9", 402, "Centro", "Fecha às 19h", "#a14a8a"], ["Ateliê Açúcar Mascavo", "4,9", 251, "Vila Augusta", "Fecha às 18h", "#5b1f8e"],
     ["Confeitaria Três Camadas", "4,8", 188, "Maia", "Fecha às 20h", "#225c9e"], ["Fornada Doce", "4,8", 132, "Macedo", "Fecha às 19h", "#7b3fbf"],
     ["Mel e Cacau", "4,7", 97, "Gopoúva", "Fecha às 18h", "#0a7d86"], ["Casa do Bolo Alto", "4,7", 81, "Bonsucesso", "Fecha às 17h", "#3a0a5d"],
@@ -219,9 +219,9 @@ const serp = $(".serp"), janela = $(".serp-janela"), listaEl = $(".serp-lista"),
 let voceEl = null;
 function montar(seg) {
   lista.textContent = "";
-  seg.emp.forEach(([nome, nota, qt, bairro, hora, cor]) => {
+  seg.emp.forEach(([nome, nota, qt, bairro, hora, cor], i) => {
     const li = document.createElement("li"); li.className = "res";
-    li.innerHTML = `<div class="res-info"><b></b><small>${nota} <span class="nota">${estrelas(nota)}</span> (${qt}) · ${seg.cat}</small><small>${bairro} · Guarulhos</small><small><span class="aberto">Aberto</span> · ${hora}</small></div><span class="res-foto" style="background:linear-gradient(135deg,${cor},#2a1c3c)"></span><div class="res-acoes"><span>Site</span><span>Rotas</span></div>`;
+    li.innerHTML = `<div class="res-info"><b></b><small>${nota} <span class="nota">${estrelas(nota)}</span> (${qt}) · ${seg.cat}</small><small>${bairro} · Guarulhos</small><small><span class="aberto">Aberto</span> · ${hora}</small></div><span class="res-foto" style="background:${cor} url(/serp/${seg.foto}-${i + 1}.webp) center/cover"></span><div class="res-acoes"><span>Site</span><span>Rotas</span></div>`;
     li.querySelector("b").textContent = nome;
     lista.append(li);
   });
@@ -269,8 +269,8 @@ const trilha = (() => {
   // as entradas deixam o texto deslocado até aparecer; a linha mede o lugar final
   const desvio = (el) => { let s = 0; for (let e = el; e && e !== document.body; e = e.parentElement) if (e._gsap) s += +gsap.getProperty(e, "y") || 0; return s; };
   function lerObstaculos() {
-    const sel = "h1,h2,h3,p,li,.btn,.link-seta,.serp,.flip,.estado,.hero-acoes,.faq-painel,.frase-texto > span";
-    obst = $$(sel).filter((el) => !el.closest(".intro, .trilha, .rodape, .topo") && !el.matches(".frase-texto")).map((el) => {
+    const sel = "h1,h2,h3,p,li,.btn,.link-seta,.serp,.flip,.estado,.hero-acoes,.frase-texto > span";
+    obst = $$(sel).filter((el) => !el.closest(".intro, .trilha, .rodape, .topo, .faq-lista") && !el.matches(".frase-texto")).map((el) => {
       const r = el.getBoundingClientRect(), d = desvio(el);
       return [r.left - 18, r.right + 18, r.top + scrollY - d - 18, r.bottom + scrollY - d + 18, el];
     }).filter((o) => o[1] - o[0] > 4);

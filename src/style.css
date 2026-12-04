@@ -825,3 +825,18 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 .topo-logo::after { z-index: 2; }
 @media (hover: hover) { .topo-logo:hover::before { animation: brilho-logo 0.9s var(--ease) 1; } }
 @media (prefers-reduced-motion: reduce) { .topo-logo:hover::before { animation: none; } }
+
+/* Logo: no lugar da faixa, uma estrelinha delicada atravessa a logo devagar (substitui o brilho anterior) */
+.topo-logo::after { display: none; }
+.topo-logo::before { content: ""; grid-area: 1 / 1; align-self: center; justify-self: start; width: 11px; height: 11px; margin: -6px 0 0 -4px; background: radial-gradient(circle, #fff 0 1.4px, transparent 2px), linear-gradient(#fff, #fff) center / 1.4px 100% no-repeat, linear-gradient(90deg, #fff, #fff) center / 100% 1.4px no-repeat; -webkit-mask: radial-gradient(circle, #000 25%, transparent 72%); mask: radial-gradient(circle, #000 25%, transparent 72%); filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9)); mix-blend-mode: normal; opacity: 0; filter: none; pointer-events: none; }
+@media (hover: hover) { .topo-logo:hover::before { animation: estrela-logo 1.6s cubic-bezier(0.4, 0, 0.6, 1) 1; } }
+@keyframes estrela-logo {
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.4) rotate(0deg); }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--estrela-fim, 96px), -6px) scale(0.9) rotate(90deg); }
+}
+.topo.compacto .topo-logo { --estrela-fim: 80px; }
+
+/* Método: a linha passa por baixo dos cards */
+.etapa { position: relative; z-index: 4; }
