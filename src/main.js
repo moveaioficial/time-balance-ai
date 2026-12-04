@@ -5,6 +5,8 @@ import { iniciarRede } from "./rede.js";
 import { inject as medirVisitas } from "@vercel/analytics";
 import { injectSpeedInsights } from "@vercel/speed-insights";
 import { iniciarContato } from "./contato.js";
+import { iniciarPrecos } from "./precos.js";
+iniciarPrecos();
 
 // estatísticas de visita e de velocidade da Vercel (sem cookie)
 medirVisitas();
