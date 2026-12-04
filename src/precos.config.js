@@ -1,5 +1,5 @@
 // PREÇOS DO SITE: edite tudo aqui. A seção #precos do index.html é montada a partir deste arquivo por src/precos.js.
-// Valores SIMULADOS (04/12/2026): faixa de estúdio pequeno no Brasil, ainda não validados pelos sócios.
+// Valores SIMULADOS (04/12/2026), revistos para baixo a pedido do Rafa: entrada acessível para pequena empresa; nenhum pacote passa de 3 meses, ainda não validados pelos sócios.
 
 export const WHATSAPP = "5511966235414";
 
@@ -13,8 +13,8 @@ export const precos = {
       id: "start",
       nome: "Move Start",
       frase: "Para quem quer começar a aparecer",
-      preco: "R$ 2.990",
-      prazo: "Entrega em até 15 dias",
+      preco: "R$ 990",
+      prazo: "Entrega em até 10 dias",
       itens: [
         "Perfil no Google configurado para aparecer no Maps",
         "Página única que explica o que você faz e leva ao WhatsApp",
@@ -28,9 +28,9 @@ export const precos = {
       destaque: true,
       selo: "Mais escolhido",
       frase: "Para quem quer ser escolhido",
-      preco: "R$ 6.990",
-      ancora: "Separado, sairia por R$ 11.390",
-      prazo: "Entrega em até 30 dias",
+      preco: "R$ 2.490",
+      ancora: "Separado, sairia por R$ 4.240",
+      prazo: "Entrega em até 20 dias",
       itens: [
         "Site de até 5 páginas pensado para virar conversa",
         "Perfil no Google otimizado para subir na busca da região",
@@ -43,16 +43,15 @@ export const precos = {
       id: "completo",
       nome: "Move Completo",
       frase: "Para quem quer crescer sem se preocupar",
-      preco: "R$ 14.900",
-      sufixo: "+ R$ 1.990/mês",
-      prazo: "Entrega em até 60 dias",
+      preco: "R$ 4.990",
+      prazo: "Entrega em até 30 dias, com 3 meses de acompanhamento",
       itens: [
         "Site completo, preparado para aparecer no Google",
         "Identidade visual completa, com manual de marca",
-        "Perfil no Google otimizado e acompanhado todo mês",
-        "Redes sociais cuidadas todo mês",
+        "Perfil no Google otimizado e acompanhado por 3 meses",
+        "12 posts por mês durante 3 meses, com estratégia e relatório",
       ],
-      suporte: "Suporte prioritário contínuo, com resposta garantida em até 4 horas úteis",
+      suporte: "Suporte prioritário por 3 meses, com resposta garantida em até 4 horas úteis",
     },
   ],
 
@@ -62,13 +61,13 @@ export const precos = {
       {
         id: "site", nome: "Site",
         niveis: [
-          { nome: "Landing page", preco: "R$ 1.900",
+          { nome: "Landing page", preco: "R$ 750",
             dor: "Para quem anuncia ou divulga e precisa transformar visita em pedido no WhatsApp.",
             itens: ["Quem chega pelo anúncio entende a oferta em segundos", "Um caminho só, até a conversa no WhatsApp", "Abre rápido no celular, onde o seu cliente está"] },
-          { nome: "Site institucional", preco: "R$ 3.900",
+          { nome: "Site institucional", preco: "R$ 1.490",
             dor: "Para quem perde clientes porque, quando pesquisam o seu nome, não encontram nada que passe confiança.",
             itens: ["Até 5 páginas que contam quem você é e por que confiar", "Serviços explicados do jeito que o cliente pergunta", "Formulário e WhatsApp em toda página"] },
-          { nome: "Site completo com blog e SEO", preco: "R$ 7.500",
+          { nome: "Site completo com blog e SEO", preco: "R$ 2.490",
             dor: "Para quem quer ser achado no Google por quem ainda nem conhece a sua empresa.",
             itens: ["Páginas pensadas para as buscas da sua região", "Blog que traz visita nova todo mês", "Medição de onde vêm os seus contatos"] },
         ],
@@ -76,13 +75,13 @@ export const precos = {
       {
         id: "redes", nome: "Redes sociais",
         niveis: [
-          { nome: "Pacote de posts", preco: "R$ 690",
+          { nome: "Pacote de posts", preco: "R$ 290",
             dor: "Para quem tem uma data, um lançamento ou uma promoção e precisa de posts bonitos agora.",
             itens: ["4 posts prontos para publicar", "Texto e legenda que vendem o assunto", "Com a cara da sua marca, não de modelo pronto"] },
-          { nome: "Gestão mensal", preco: "R$ 1.490", sufixo: "/mês",
+          { nome: "Gestão mensal", preco: "R$ 690", sufixo: "/mês",
             dor: "Para quem sabe que o perfil parado espanta cliente, mas não tem tempo de postar.",
             itens: ["12 posts por mês, sem você precisar lembrar", "Calendário aprovado antes, sem surpresa", "Perfil com cara de empresa ativa"] },
-          { nome: "Gestão + estratégia", preco: "R$ 2.490", sufixo: "/mês",
+          { nome: "Gestão + estratégia", preco: "R$ 990", sufixo: "/mês",
             dor: "Para quem já posta e quer que as redes tragam cliente, não só curtida.",
             itens: ["Plano de conteúdo ligado ao que você vende", "Reels e carrosséis que fazem o perfil crescer", "Relatório do mês com o que funcionou e o próximo passo"] },
         ],
@@ -90,13 +89,13 @@ export const precos = {
       {
         id: "marca", nome: "Marca",
         niveis: [
-          { nome: "Ajuste de logo", preco: "R$ 1.200",
+          { nome: "Ajuste de logo", preco: "R$ 390",
             dor: "Sua logo está datada ou amadora? A gente moderniza sem perder o que seus clientes já reconhecem.",
             itens: ["Logo redesenhado, mantendo o que já é seu", "Funciona da fachada ao ícone do Instagram", "Arquivos certos para gráfica e para o digital"] },
-          { nome: "Identidade essencial", preco: "R$ 2.900",
+          { nome: "Identidade essencial", preco: "R$ 890",
             dor: "Para quem está começando ou sente que a empresa parece menor do que é.",
             itens: ["Uma marca com personalidade, pensada para o seu público", "Cartão, redes e materiais com a mesma cara", "Guia rápido para qualquer pessoa aplicar certo"] },
-          { nome: "Identidade completa com manual", preco: "R$ 6.900",
+          { nome: "Identidade completa com manual", preco: "R$ 1.890",
             dor: "Para quem quer ser lembrado e cobrar mais, com uma marca que parece de empresa grande.",
             itens: ["Posicionamento: o que a sua marca diz e para quem", "Manual completo, do uniforme à fachada", "Peças de apresentação para vender melhor"] },
         ],
@@ -104,13 +103,13 @@ export const precos = {
       {
         id: "google", nome: "Google",
         niveis: [
-          { nome: "Configuração do perfil", preco: "R$ 590",
+          { nome: "Configuração do perfil", preco: "R$ 190",
             dor: "Para quem nem aparece no mapa quando procuram o que você vende.",
             itens: ["Sua empresa no Maps com endereço, horário e telefone certos", "Fotos que fazem parar no seu perfil", "Botões de rota, ligação e WhatsApp funcionando"] },
-          { nome: "Perfil otimizado", preco: "R$ 1.290",
+          { nome: "Perfil otimizado", preco: "R$ 390",
             dor: "Para quem é procurado no bairro, mas aparece abaixo do concorrente no mapa.",
             itens: ["Perfil ajustado para subir nas buscas da região", "Um jeito simples de pedir avaliação aos clientes", "Modelos de resposta para avaliação boa e ruim"] },
-          { nome: "Gestão mensal do perfil", preco: "R$ 490", sufixo: "/mês",
+          { nome: "Gestão mensal do perfil", preco: "R$ 190", sufixo: "/mês",
             dor: "Para quem já está no mapa e quer continuar na frente sem pensar nisso.",
             itens: ["Novidades e fotos novas no perfil todo mês", "Toda avaliação respondida, inclusive a ruim", "Relatório de quantos te acharam, ligaram e pediram rota"] },
         ],
