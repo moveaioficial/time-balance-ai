@@ -89,7 +89,7 @@ export const precos = {
       {
         id: "marca", nome: "Marca",
         niveis: [
-          { nome: "Ajuste de logo", preco: "R$ 390",
+          { nome: "Ajuste de logo", preco: "R$ 590",
             dor: "Sua logo está datada ou amadora? A gente moderniza sem perder o que seus clientes já reconhecem.",
             itens: ["Logo redesenhado, mantendo o que já é seu", "Funciona da fachada ao ícone do Instagram", "Arquivos certos para gráfica e para o digital"] },
           { nome: "Identidade essencial", preco: "R$ 890",
@@ -109,7 +109,7 @@ export const precos = {
           { nome: "Perfil otimizado", preco: "R$ 390",
             dor: "Para quem é procurado no bairro, mas aparece abaixo do concorrente no mapa.",
             itens: ["Perfil ajustado para subir nas buscas da região", "Um jeito simples de pedir avaliação aos clientes", "Modelos de resposta para avaliação boa e ruim"] },
-          { nome: "Gestão mensal do perfil", preco: "R$ 190", sufixo: "/mês",
+          { nome: "Gestão mensal do perfil", preco: "R$ 250", sufixo: "/mês",
             dor: "Para quem já está no mapa e quer continuar na frente sem pensar nisso.",
             itens: ["Novidades e fotos novas no perfil todo mês", "Toda avaliação respondida, inclusive a ruim", "Relatório de quantos te acharam, ligaram e pediram rota"] },
         ],

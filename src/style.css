@@ -135,7 +135,7 @@ section { position: relative; }
 
 /* ======================= BOTÕES ======================= */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 24px; border-radius: 999px; min-height: 44px; font-weight: 500; font-size: 15.5px; background: var(--fg); color: var(--bg); overflow: hidden; isolation: isolate; transition: color 0.3s; border: 0; cursor: pointer; }
-.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--roxo2); transform: translateY(101%); border-radius: 40% 40% 0 0; transition: transform 0.5s var(--ease), border-radius 0.5s; }
+.btn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--roxo2); transform: translateY(-101%); border-radius: 0 0 40% 40%; transition: transform 0.5s var(--ease), border-radius 0.5s; }
 .btn:hover { color: #fff; }
 .btn:hover::before { transform: translateY(0); border-radius: 0; }
 .btn .seta { display: inline-block; transition: transform 0.35s var(--ease); }
@@ -792,3 +792,36 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 .pr-alvo { margin-block: -22px; }
 @media (max-width: 900px) { .pr-alvo { margin-block: 0; } }
 .pr-itens { align-content: start; }
+
+/* Card "Esta é a sua empresa": fora da máscara da lista, com degradê roxo */
+.serp-foco { z-index: 2; background: linear-gradient(135deg, #3a0f5e, #1a0630) !important; box-shadow: 0 12px 30px -12px rgba(26, 6, 48, 0.6); }
+
+/* Logo do topo: um brilho passa uma vez no hover, sem mudar as cores */
+.topo-logo { position: relative; }
+.topo-logo::after { content: ""; grid-area: 1 / 1; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.95) 50%, transparent 62%) no-repeat; background-size: 300% 100%; background-position: 130% 0; -webkit-mask: url("/logo-escuro.svg") left center / contain no-repeat; mask: url("/logo-escuro.svg") left center / contain no-repeat; }
+@media (hover: hover) { .topo-logo:hover::after { animation: brilho-logo 0.9s var(--ease) 1; } }
+@keyframes brilho-logo { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .topo-logo:hover::after { animation: none; } }
+
+/* Método: 3 cards abertos com foto (substitui os cards que viravam e a faixa simples) */
+.etapas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 48px var(--lado) 0; }
+.etapa { display: flex; flex-direction: column; padding: 14px 14px 26px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line); transition: transform 0.5s var(--ease), box-shadow 0.5s; }
+.etapa-foto { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; }
+.etapa-kicker { display: flex; justify-content: space-between; margin: 20px 12px 0; font: 600 12px var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--acento); }
+.etapa h3 { margin: 10px 12px 0; font: 600 clamp(28px, 2.6vw, 38px)/1 var(--display); letter-spacing: -0.04em; }
+.etapa-lead { margin: 10px 12px 0; font: 500 17px/1.35 var(--display); letter-spacing: -0.01em; }
+.etapa ul { list-style: none; display: grid; gap: 8px; margin: 16px 12px 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.etapa li { position: relative; padding-left: 20px; color: var(--muted); font-size: 15px; line-height: 1.4; }
+.etapa li::before { content: ""; position: absolute; left: 0; top: 0.55em; width: 8px; height: 8px; border-radius: 50%; background: var(--acento); }
+@media (hover: hover) { .etapa:hover { transform: translateY(-6px); box-shadow: 0 30px 60px -30px rgba(91, 31, 142, 0.35); } }
+@media (max-width: 900px) {
+  .etapas { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 40px 0 0; padding: 0 var(--gutter) 10px; scroll-padding-inline: var(--gutter); scrollbar-width: none; }
+  .etapas::-webkit-scrollbar { display: none; }
+  .etapa { flex: 0 0 84%; scroll-snap-align: center; }
+}
+.etapa-foto { height: auto; }
+.topo-logo { overflow: hidden; padding: 4px 6px; margin: -4px -6px; }
+.topo-logo::before { content: ""; grid-area: 1 / 1; pointer-events: none; z-index: 1; margin: -4px -6px; background: linear-gradient(110deg, transparent 46%, rgba(255, 255, 255, 0.4) 50%, transparent 54%) no-repeat; background-size: 300% 100%; background-position: 130% 0; mix-blend-mode: screen; }
+.topo-logo::after { z-index: 2; }
+@media (hover: hover) { .topo-logo:hover::before { animation: brilho-logo 0.9s var(--ease) 1; } }
+@media (prefers-reduced-motion: reduce) { .topo-logo:hover::before { animation: none; } }
