@@ -850,3 +850,4 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
   .etapa:hover h3 { color: var(--acento); }
 }
 .etapa:focus-within { border-color: var(--acento); }
+.etapa-foto { aspect-ratio: 4 / 5; object-position: center top; }
