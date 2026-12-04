@@ -694,3 +694,8 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 @media (max-width: 430px) { .topo .cta { padding: 0 16px; } .topo .cta .cta-seta { display: none; } }
 @media (max-width: 340px) { .topo-logo img { height: 20px; } .topo .cta { padding: 0 12px; } .topo-barra { gap: 8px; } }
 @media (max-width: 420px) { .rodape-grade { grid-template-columns: 1fr; gap: 28px; } }
+
+/* FAQ: convite para o WhatsApp em verde */
+.faq-wa { display: inline-flex; align-items: center; gap: 7px; color: #25d366; font-weight: 600; border-bottom: 1px solid rgba(37, 211, 102, 0.4); transition: border-color 0.3s; }
+.faq-wa:hover { border-color: #25d366; }
+.faq-wa svg { width: 18px; height: 18px; fill: currentColor; flex: none; }

@@ -432,6 +432,13 @@ const trilha = (() => {
     while (lo < hi) { const m = (lo + hi) >> 1; ymax[m] < y ? (lo = m + 1) : (hi = m); }
     return tabela[lo][0];
   }
+  function comprimentoNoYExato(y) {
+    let lo = 0, hi = ymax.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; ymax[m] < y ? (lo = m + 1) : (hi = m); }
+    if (!lo) return 0;
+    const a = tabela[lo - 1], b = tabela[lo], f = b[2] - a[2] ? (y - a[2]) / (b[2] - a[2]) : 1;
+    return a[0] + (b[0] - a[0]) * Math.max(0, Math.min(1, f));
+  }
   let ultimoOffset = -1, pontosTxt = [], trechoVolta = null;
   function quadro() {
     if (!tabela.length) return;
@@ -440,7 +447,8 @@ const trilha = (() => {
     // no celular a linha corre reta pela borda; se acompanhasse a rolagem ponto a ponto, pareceria parada.
     // Ela avança em trechos de meia tela e se desenha com animação a cada trecho.
     if (celular) { const passo = innerHeight * 0.45; yAlvo = Math.max(inicioY, Math.floor((yAlvo + innerHeight * 0.2 * (1 - f)) / passo) * passo); }
-    const alvo = ligada ? (scrollY >= fimScroll ? total : comprimentoNoY(yAlvo)) : 0;
+    let alvo = ligada ? (scrollY >= fimScroll ? total : comprimentoNoY(yAlvo)) : 0;
+    if (congelaY !== null) { if (!rolouDeVerdade && Math.abs(scrollY - congelaY) < 400) alvo = atual; else congelaY = null; }
     let passo = (alvo - atual) * (reduzido ? 1 : celular ? 0.06 : 0.12);
     // a volta em "PARADA" se desenha devagar, em cerca de 3 s, para dar tempo de ver a palavra destacada
     if (!reduzido && trechoVolta && atual > trechoVolta[0] - 30 && atual < trechoVolta[1]) {
@@ -471,7 +479,20 @@ const trilha = (() => {
     });
   }
 
-  ScrollTrigger.addEventListener("refresh", () => { construir(); ultimoOffset = -1; lenis?.resize(); });
+  // quando o conteúdo muda de altura (ex.: abrir uma pergunta do FAQ), a linha é refeita sem animar:
+  // a cabeça fica na mesma altura da página e só volta a andar quando a pessoa rolar
+  let congelaY = null, rolouDeVerdade = false;
+  // só rolagem feita pela pessoa solta a linha; o clique no FAQ pode mexer um pouco no scroll sozinho
+  const soltar = () => { if (congelaY !== null) rolouDeVerdade = true; };
+  addEventListener("wheel", soltar, { passive: true });
+  addEventListener("touchmove", soltar, { passive: true });
+  addEventListener("keydown", (e) => { if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(e.key) || (e.key === " " && !e.target.closest("summary, button, a, input"))) soltar(); });
+  ScrollTrigger.addEventListener("refresh", () => {
+    const yAntes = porConteudo && ligada && tabela.length ? noComprimento(atual)[1] : null;
+    construir(); ultimoOffset = -1; lenis?.resize();
+    if (yAntes !== null) { atual = comprimentoNoYExato(yAntes); congelaY = scrollY; rolouDeVerdade = false; }
+    porConteudo = false;
+  });
   addEventListener("load", () => ScrollTrigger.refresh());
   gsap.ticker.add(quadro);
   construir();
@@ -511,12 +532,12 @@ $$(".flip").forEach((card) => {
 });
 if (!fino) $$(".face-dica span").forEach((s) => (s.textContent = "Toque para virar"));
 
-let refazer, alturaMain = 0;
+let refazer, alturaMain = 0, porConteudo = false;
 new ResizeObserver(([e]) => {
   const h = Math.round(e.contentRect.height), primeira = !alturaMain;
   if (Math.abs(h - alturaMain) < 3) return;
   alturaMain = h;
   if (primeira) return;
-  clearTimeout(refazer); refazer = setTimeout(() => ScrollTrigger.refresh(), 160);
+  clearTimeout(refazer); refazer = setTimeout(() => { porConteudo = true; ScrollTrigger.refresh(); }, 160);
 }).observe($("main"));
 document.fonts?.ready.then(() => { ScrollTrigger.refresh(); proximidadeLigada && medirLetras(); });
