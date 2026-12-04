@@ -399,6 +399,22 @@ const trilha = (() => {
       const lado = !livre(porBaixo) && livre(peloLado);
       pts.push({ x: xd, y: lado ? yB : yA });
       chegada = lado ? peloLado : porBaixo;
+    } else {
+      // sem a seção da análise, a linha termina desenhando o "m" da Move embaixo das dúvidas:
+      // dois arcos e a perna da direita descendo mais, como no símbolo
+      const faq = $(".faq");
+      if (faq) {
+        const fr = faq.getBoundingClientRect(), r = estreito ? 16 : 24, alto = estreito ? 44 : 64;
+        const yb = fr.bottom + scrollY - (estreito ? 70 : 90), yt = yb - alto, x0 = W / 2 - 2 * r;
+        pts.push({ x: x0, y: yb, reto: true });
+        const reta = (a, b, n = 24) => Array.from({ length: n }, (_, i) => [a[0] + (b[0] - a[0]) * (i + 1) / n, a[1] + (b[1] - a[1]) * (i + 1) / n]);
+        const arco = (cx) => Array.from({ length: 40 }, (_, i) => { const t = Math.PI * (1 - (i + 1) / 40); return [cx + r * Math.cos(t), yt + r - r * Math.sin(t)]; });
+        chegada = [
+          ...reta([x0, yb], [x0, yt + r]), ...arco(x0 + r),
+          ...reta([x0 + 2 * r, yt + r], [x0 + 2 * r, yb]), ...reta([x0 + 2 * r, yb], [x0 + 2 * r, yt + r]),
+          ...arco(x0 + 3 * r), ...reta([x0 + 4 * r, yt + r], [x0 + 4 * r, yb + (estreito ? 22 : 34)]),
+        ];
+      }
     }
     const amostras = [[pts[0].x, pts[0].y]];
     let volta = null;

@@ -702,7 +702,7 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 .faq-wa svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
 /* ======================= PREÇOS (protótipo) ======================= */
 .precos { padding: 130px 0 140px; }
-.precos .sec-titulo { max-width: 16ch; }
+.precos .sec-titulo { max-width: 22ch; }
 .pr-pacotes { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 20px; align-items: center; margin: 56px var(--lado) 0; }
 .pr-pacote { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 34px 30px 30px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
 .pr-pacote h3 { font: 600 26px/1.05 var(--display); letter-spacing: -0.035em; }
@@ -851,3 +851,4 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 }
 .etapa:focus-within { border-color: var(--acento); }
 .etapa-foto { aspect-ratio: 4 / 5; object-position: center top; }
+.faq { padding-bottom: 210px; } @media (max-width: 900px) { .faq { padding-bottom: 170px; } }
