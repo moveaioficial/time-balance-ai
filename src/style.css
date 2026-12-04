@@ -840,3 +840,13 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 
 /* Método: a linha passa por baixo dos cards */
 .etapa { position: relative; z-index: 4; }
+
+/* Método: foto menos cortada e destaque roxo no hover */
+.etapa-foto { aspect-ratio: 1 / 1; object-position: center 40%; transition: transform 0.7s var(--ease); }
+.etapa { overflow: hidden; transition: transform 0.5s var(--ease), box-shadow 0.5s, border-color 0.4s; }
+.etapa h3, .etapa-kicker { transition: color 0.4s; }
+@media (hover: hover) {
+  .etapa:hover { border-color: var(--acento); box-shadow: 0 30px 60px -28px rgba(91, 31, 142, 0.45), 0 0 0 1px var(--acento); }
+  .etapa:hover h3 { color: var(--acento); }
+}
+.etapa:focus-within { border-color: var(--acento); }

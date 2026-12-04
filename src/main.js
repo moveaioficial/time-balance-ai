@@ -519,7 +519,8 @@ if (!reduzido) {
   $$(".sec-cabeca, .busca-texto, .faq-cabeca, .analise-texto, .analise-lado").forEach((c) => {
     gsap.from(c.children, { y: 50, opacity: 0, duration: 1.2, ease: "expo.out", stagger: 0.08, scrollTrigger: { trigger: c, start: "top 82%" } });
   });
-  ScrollTrigger.batch(".sol, .flip, .faq-item", { start: "top 90%", onEnter: (els) => gsap.from(els, { y: 60, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.1 }) });
+  // entra uma vez só e termina sempre visível (o "from" repetido num refresh deixava itens meio apagados)
+  ScrollTrigger.batch(".etapa, .faq-item", { start: "top 92%", once: true, onEnter: (els) => gsap.fromTo(els, { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1, ease: "expo.out", stagger: 0.1, overwrite: true, clearProps: "transform,opacity" }) });
   // frase: as letras se esticam com a rolagem, como quem sai do lugar
   [".fr-1", ".fr-2", ".fr-3"].forEach((sel, n) => {
     const chs = $$(`${sel} .ch`);

@@ -18,7 +18,7 @@ export function iniciarPrecos() {
       <h3>${esc(p.nome)}</h3>
       <p class="pr-frase">${esc(p.frase)}</p>
       ${valor(p)}
-      ${p.ancora ? `<p class="pr-ancora">${esc(p.ancora)}</p>` : ""}
+      ${p.ancora ? `<p class="pr-ancora">${esc(p.ancora).replace("R$ ", "R$&nbsp;")}</p>` : ""}
       ${lista(p.itens)}
       <p class="pr-suporte">${esc(p.suporte)}</p>
       <p class="pr-prazo">${esc(p.prazo)}</p>
