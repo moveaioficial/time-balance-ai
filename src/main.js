@@ -279,24 +279,6 @@ if (paradas && fio) {
 }
 $$(".etapa").forEach((el) => ScrollTrigger.create({ trigger: el, start: "top 75%", once: true, onEnter: () => el.classList.add("tocado") }));
 
-/* ---------- círculo à mão em volta de "PARADA" ---------- */
-const circulo = $(".fr-circulo path");
-if (circulo) {
-  // o traço é refeito no tamanho real da palavra: assim a espessura fica igual em toda a volta
-  const svgC = circulo.ownerSVGElement;
-  const LACO = [[12, 14], [26, 5, 60, 2, 82, 6], [97, 9, 100, 20, 92, 28], [82, 37, 46, 40, 22, 35], [6, 31, 1, 22, 9, 15], [16, 9, 30, 6, 46, 5]];
-  const desenhar = () => {
-    const w = svgC.clientWidth, h = svgC.clientHeight;
-    if (!w || !h) return;
-    const P = (x, y) => `${((x / 100) * w).toFixed(1)} ${((y / 40) * h).toFixed(1)}`;
-    svgC.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    circulo.setAttribute("d", "M" + P(...LACO[0]) + LACO.slice(1).map((c) => ` C ${P(c[0], c[1])}, ${P(c[2], c[3])}, ${P(c[4], c[5])}`).join(""));
-  };
-  desenhar();
-  new ResizeObserver(desenhar).observe(svgC); // acompanha a palavra enquanto as letras esticam
-  if (reduzido) gsap.set(circulo, { strokeDashoffset: 0 });
-  else gsap.fromTo(circulo, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.3, ease: "power2.inOut", scrollTrigger: { trigger: ".fr-3", start: "top 70%", once: true } });
-}
 const trilha = { ligar() {} };
 
 /* ---------- intro ou entrada direta ---------- */

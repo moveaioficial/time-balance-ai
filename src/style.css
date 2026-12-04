@@ -870,9 +870,4 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 }
 @media (max-width: 900px) { .paradas-fio { left: calc(var(--lado) - 10px); } }
 
-/* círculo feito à mão em volta de "PARADA." */
-.fr-3 { position: relative; }
-.fr-circulo { position: absolute; left: -11%; top: -30%; width: 122%; height: 162%; overflow: visible; pointer-events: none; }
-.fr-circulo path { fill: none; stroke: #00c3d0; stroke-width: 3.5px; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
-@media (max-width: 900px) { .fr-circulo path { stroke-width: 2px; } }
 .pr-form-nota a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
