@@ -540,6 +540,15 @@ new ResizeObserver(([e]) => {
   if (Math.abs(h - alturaMain) < 3) return;
   alturaMain = h;
   if (primeira) return;
+  // abrir ou fechar uma pergunta do FAQ não redesenha a linha na hora (ela mudaria de forma diante do clique);
+  // o refresh fica guardado para a próxima rolagem feita pela pessoa
+  if (performance.now() - ultimoToggle < 900) { lenis?.resize(); refreshPendente = true; return; }
   clearTimeout(refazer); refazer = setTimeout(() => { porConteudo = true; ScrollTrigger.refresh(); }, 160);
 }).observe($("main"));
+let ultimoToggle = -1e9, refreshPendente = false;
+document.addEventListener("toggle", (e) => { if (e.target.matches?.(".faq-item")) ultimoToggle = performance.now(); }, true);
+const aplicarPendente = () => { if (!refreshPendente) return; refreshPendente = false; porConteudo = true; ScrollTrigger.refresh(); };
+addEventListener("wheel", aplicarPendente, { passive: true });
+addEventListener("touchmove", aplicarPendente, { passive: true });
+addEventListener("keydown", (e) => { if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End"].includes(e.key)) aplicarPendente(); });
 document.fonts?.ready.then(() => { ScrollTrigger.refresh(); proximidadeLigada && medirLetras(); });

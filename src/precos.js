@@ -55,7 +55,7 @@ export function iniciarPrecos() {
         <a class="link-seta" href="${wa("Olá! Vim pelo site da Move AI e quero conversar sobre um projeto sob medida.")}" target="_blank" rel="noopener noreferrer">Conversar sobre o projeto →</a></p>
     </div>
 
-    <div class="pr-isca">
+    <div class="pr-isca" id="analise">
       <div>
         <h3>${esc(P.isca.titulo)}</h3>
         <p>${esc(P.isca.texto)}</p>
@@ -65,7 +65,7 @@ export function iniciarPrecos() {
         <label>WhatsApp<input name="whats" type="tel" autocomplete="tel" inputmode="tel" required></label>
         <label>Empresa<input name="empresa" autocomplete="organization" required></label>
         <label>Cidade<input name="cidade" autocomplete="address-level2" required></label>
-        <button class="btn" type="submit">Quero o diagnóstico <span class="seta">→</span></button>
+        <button class="btn" type="submit">Quero minha análise gratuita <span class="seta">→</span></button>
         <p class="pr-erro" role="alert" hidden>Preencha os quatro campos.</p>
       </form>
     </div>`;
@@ -115,6 +115,6 @@ export function iniciarPrecos() {
     const ok = Object.values(d).every((v) => v.trim());
     form.querySelector(".pr-erro").hidden = ok;
     if (!ok) return;
-    window.open(wa(`Olá! Quero o diagnóstico gratuito da Move AI.\nNome: ${d.nome}\nWhatsApp: ${d.whats}\nEmpresa: ${d.empresa}\nCidade: ${d.cidade}`), "_blank", "noopener");
+    window.open(wa(`Olá! Quero a análise gratuita da Move AI.\nNome: ${d.nome}\nWhatsApp: ${d.whats}\nEmpresa: ${d.empresa}\nCidade: ${d.cidade}`), "_blank", "noopener");
   });
 }

@@ -76,14 +76,14 @@ export const precos = {
         id: "redes", nome: "Redes sociais",
         niveis: [
           { nome: "Pacote de posts", preco: "R$ 290",
-            dor: "Para quem tem uma data, um lançamento ou uma promoção e precisa de posts bonitos agora.",
-            itens: ["4 posts prontos para publicar", "Texto e legenda que vendem o assunto", "Com a cara da sua marca, não de modelo pronto"] },
+            dor: "Para quem tem uma data, um lançamento ou uma promoção e precisa de posts que façam o cliente comprar.",
+            itens: ["4 posts pensados para vender, não só para enfeitar o feed", "Texto e legenda que levam o cliente a chamar no WhatsApp", "Com a cara da sua marca, não de modelo pronto"] },
           { nome: "Gestão mensal", preco: "R$ 690", sufixo: "/mês",
             dor: "Para quem sabe que o perfil parado espanta cliente, mas não tem tempo de postar.",
-            itens: ["12 posts por mês, sem você precisar lembrar", "Calendário aprovado antes, sem surpresa", "Perfil com cara de empresa ativa"] },
+            itens: ["12 posts por mês, sem você precisar lembrar", "Calendário aprovado antes, sem surpresa", "Posts que lembram o cliente de comprar de você"] },
           { nome: "Gestão + estratégia", preco: "R$ 990", sufixo: "/mês",
             dor: "Para quem já posta e quer que as redes tragam cliente, não só curtida.",
-            itens: ["Plano de conteúdo ligado ao que você vende", "Reels e carrosséis que fazem o perfil crescer", "Relatório do mês com o que funcionou e o próximo passo"] },
+            itens: ["Plano de conteúdo ligado ao que você vende", "Reels e carrosséis que trazem seguidor que vira cliente", "Relatório do mês com o que funcionou e o próximo passo"] },
         ],
       },
       {
@@ -120,6 +120,6 @@ export const precos = {
 
   isca: {
     titulo: "Não sabe qual escolher?",
-    texto: "Fazemos um diagnóstico gratuito de como a sua empresa aparece hoje no Google e nas redes.",
+    texto: "A gente faz uma análise gratuita de como a sua empresa aparece hoje no Google e nas redes e diz por onde começar.",
   },
 };

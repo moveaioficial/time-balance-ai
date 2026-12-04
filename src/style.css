@@ -778,3 +778,17 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 .pr-alvo .pr-suporte { background: rgba(0, 195, 208, 0.12); color: #f4f1ec; }
 .pr-dor { font: 500 16px/1.4 var(--display); letter-spacing: -0.01em; color: var(--fg); padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .pr-avulso .pr-preco { margin-top: auto; }
+
+/* Método enxuto: 3 passos em faixa (substitui os cards que viravam) */
+.passos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 48px var(--lado) 0; border-top: 1px solid var(--line); }
+.passo { padding: 28px 28px 8px 0; }
+.passo + .passo { padding-left: 28px; border-left: 1px solid var(--line); }
+.passo-num { font: 600 13px var(--display); color: var(--acento); letter-spacing: 0.12em; }
+.passo h3 { font: 600 clamp(26px, 2.6vw, 38px)/1 var(--display); letter-spacing: -0.04em; margin-top: 10px; }
+.passo p { color: var(--muted); margin-top: 10px; max-width: 34ch; }
+@media (max-width: 900px) { .passos { grid-template-columns: 1fr; } .passo, .passo + .passo { padding: 22px 0; border-left: 0; border-bottom: 1px solid var(--line); } }
+/* pacotes: Start e Completo com a mesma altura; só o Presença sobressai */
+.pr-pacotes { align-items: stretch; }
+.pr-alvo { margin-block: -22px; }
+@media (max-width: 900px) { .pr-alvo { margin-block: 0; } }
+.pr-itens { align-content: start; }
