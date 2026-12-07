@@ -61,6 +61,8 @@ export function htmlPrecos() {
     <div class="pr-letras">
       <p>${esc(P.regraPacotes)}</p>
       <p><strong>${esc(P.foraDosPacotes.titulo)}</strong> ${esc(P.foraDosPacotes.texto)}</p>
+      <p><strong>Formas de pagamento:</strong> ${esc(P.foraDosPacotes.pagamento)}</p>
+      <p>Cada entrega tem 2 rodadas de ajuste. Depois do pagamento, domínio, site, perfil e arquivos da marca ficam no seu nome. Detalhes nos <a href="/termos-de-uso">Termos de Uso</a>.</p>
     </div>
 
     <div class="pr-isca" id="analise">

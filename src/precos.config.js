@@ -66,6 +66,7 @@ export const precos = {
 
   foraDosPacotes: {
     titulo: "O que fica de fora dos pacotes:",
+    pagamento: "Pix, transferência e cartão de débito ou crédito. No crédito, à vista ou em até 12x, com os juros da maquininha.",
     texto: "verba e gestão de anúncios pagos, e automações. Dá para somar um serviço avulso a qualquer pacote, como a gestão mensal do Google ou das redes.",
   },
 

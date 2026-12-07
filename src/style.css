@@ -895,3 +895,4 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 @media (prefers-reduced-motion: reduce) { .pr-suporte::before, .pr-alvo::after { animation: none; } }
 .rodape-email { margin-top: 10px; font-size: 14px; color: rgba(255, 255, 255, 0.6); }
 .rodape-email a:hover { color: #fff; }
+.pr-letras a { text-decoration: underline; }
