@@ -105,7 +105,7 @@ export const precos = {
         niveis: [
           { nome: "Ajuste de logo", preco: "R$ 590",
             dor: "Sua logo está datada ou amadora? A gente moderniza sem perder o que seus clientes já reconhecem.",
-            itens: ["Logo principal ajustado", "Paleta de 2 a 3 cores e tipografia", "2 mockups da marca aplicada"] },
+            itens: ["Logo principal ajustado", "Paleta de cores e tipografia nova", "2 mockups da marca aplicada"] },
           { nome: "Identidade essencial", preco: "R$ 890",
             dor: "Para quem está começando ou sente que a empresa parece menor do que é.",
             itens: ["Logo principal e isotipo (o símbolo sozinho)", "Paleta de cores e tipografia", "4 mockups escolhidos para o seu negócio", "Página de apresentação da marca e guia de uso resumido"] },
