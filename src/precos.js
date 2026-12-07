@@ -35,8 +35,6 @@ export function htmlPrecos() {
     </div>
     <div class="pr-pacotes" tabindex="0" aria-label="Pacotes">${pacotes}</div>
     <div class="pr-pontos" aria-hidden="true">${P.pacotes.map(() => "<span></span>").join("")}</div>
-    <p class="pr-regra">${esc(P.regraPacotes)}</p>
-    <p class="pr-fora"><strong>${esc(P.foraDosPacotes.titulo)}</strong> ${esc(P.foraDosPacotes.texto)}</p>
 
     <div class="pr-avulsos">
       <h3 class="pr-av-titulo">${esc(P.avulsos.titulo)}</h3>
@@ -57,6 +55,11 @@ export function htmlPrecos() {
         </div>`).join("")}
       <p class="pr-consulta"><span>${esc(P.avulsos.sobConsulta)}</span>
         <a class="link-seta" href="${wa("Olá! Vim pelo site da Move AI e quero conversar sobre um projeto sob medida.")}" target="_blank" rel="noopener noreferrer">Conversar sobre o projeto →</a></p>
+    </div>
+
+    <div class="pr-letras">
+      <p>${esc(P.regraPacotes)}</p>
+      <p><strong>${esc(P.foraDosPacotes.titulo)}</strong> ${esc(P.foraDosPacotes.texto)}</p>
     </div>
 
     <div class="pr-isca" id="analise">
