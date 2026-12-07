@@ -19,7 +19,7 @@ export function htmlPrecos() {
       <p class="pr-frase">${esc(p.frase)}</p>
       ${valor(p)}
       <p class="pr-pagamento">${esc(p.pagamento)}</p>
-      ${p.ancora ? `<p class="pr-ancora">${esc(p.ancora).replace("R$ ", () => "R$&nbsp;")}</p>` : ""}
+      ${p.ancora ? `<p class="pr-ancora">${esc(p.ancora)}</p>` : ""}
       ${lista(p.itens)}
       <p class="pr-suporte">${esc(p.suporte)}</p>
       <p class="pr-prazo">${esc(p.prazo)}</p>
@@ -35,6 +35,7 @@ export function htmlPrecos() {
     </div>
     <div class="pr-pacotes" tabindex="0" aria-label="Pacotes">${pacotes}</div>
     <div class="pr-pontos" aria-hidden="true">${P.pacotes.map(() => "<span></span>").join("")}</div>
+    <p class="pr-regra">${esc(P.regraPacotes)}</p>
     <p class="pr-fora"><strong>${esc(P.foraDosPacotes.titulo)}</strong> ${esc(P.foraDosPacotes.texto)}</p>
 
     <div class="pr-avulsos">
@@ -50,6 +51,7 @@ export function htmlPrecos() {
               <p class="pr-dor">${esc(n.dor)}</p>
               ${lista(n.itens)}
               ${valor(n)}
+              ${n.prazo ? `<p class="pr-prazo">${esc(n.prazo)}</p>` : ""}
               ${botao(`Olá! Vim pelo site da Move AI e quero o serviço ${a.nome}: ${n.nome}.`, false)}
             </article>`).join("")}
         </div>`).join("")}

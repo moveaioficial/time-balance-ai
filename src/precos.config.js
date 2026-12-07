@@ -13,7 +13,7 @@ export const precos = {
       id: "start",
       nome: "Move Start",
       frase: "Para quem quer começar a aparecer",
-      preco: "R$ 990",
+      preco: "R$ 890",
       pagamento: "Pagamento único, sem mensalidade",
       prazo: "Entrega em até 10 dias",
       itens: [
@@ -31,7 +31,7 @@ export const precos = {
       frase: "Para quem quer ser escolhido",
       preco: "R$ 2.490",
       pagamento: "Pagamento único, sem mensalidade. Os posts dos 3 meses já estão no valor",
-      ancora: "Separado, sairia por mais de R$ 4.500",
+      ancora: "O mesmo valor que outras agências cobram só pelo diagnóstico. Aqui o valor inclui a execução.",
       prazo: "Entrega em até 20 dias",
       itens: [
         "Site de até 5 páginas pensado para virar conversa",
@@ -45,7 +45,7 @@ export const precos = {
       id: "completo",
       nome: "Move Completo",
       frase: "Para quem quer crescer sem se preocupar",
-      preco: "R$ 4.990",
+      preco: "R$ 4.490",
       pagamento: "Pagamento único, sem mensalidade. Os 3 meses de acompanhamento já estão no valor",
       prazo: "Entrega em até 30 dias, com 3 meses de acompanhamento",
       itens: [
@@ -58,6 +58,8 @@ export const precos = {
     },
   ],
 
+  regraPacotes: "Nenhum pacote passa de 3 meses. O valor fechado vai por escrito antes de começar, e você tem 3 dias de teste.",
+
   foraDosPacotes: {
     titulo: "O que fica de fora dos pacotes:",
     texto: "verba e gestão de anúncios pagos, e automações. Os pacotes arrumam a presença da sua empresa com começo, meio e fim. Depois do suporte, você decide se renova.",
@@ -69,21 +71,21 @@ export const precos = {
       {
         id: "site", nome: "Site",
         niveis: [
-          { nome: "Página de divulgação (landing page)", preco: "R$ 750",
+          { nome: "Página de divulgação (landing page)", preco: "R$ 690", prazo: "Entrega em até 7 dias",
             dor: "Para quem anuncia ou divulga e precisa transformar visita em pedido no WhatsApp.",
             itens: ["Quem chega pelo anúncio entende a oferta em segundos", "Um caminho só, até a conversa no WhatsApp", "Abre rápido no celular, onde o seu cliente está"] },
-          { nome: "Site institucional", preco: "R$ 1.490",
+          { nome: "Site institucional", preco: "R$ 1.290", prazo: "Entrega em até 15 dias",
             dor: "Para quem perde clientes porque, quando pesquisam o seu nome, não encontram nada que passe confiança.",
             itens: ["Até 5 páginas que contam quem você é e por que confiar", "Serviços explicados do jeito que o cliente pergunta", "Formulário e WhatsApp em toda página"] },
-          { nome: "Site completo com blog", preco: "R$ 2.490",
-            dor: "Para quem quer ser achado no Google por quem ainda nem conhece a sua empresa.",
-            itens: ["Páginas pensadas para as buscas da sua região", "Blog com artigo novo todo mês", "Medição de onde vêm os seus contatos"] },
+          { nome: "Site completo com blog", preco: "R$ 1.990", prazo: "Entrega em até 30 dias",
+            dor: "Para quem quer ser achado por quem ainda não conhece a empresa: o cliente pergunta no Google, e a resposta é o seu site.",
+            itens: ["Até 8 páginas, mais blog com 4 textos iniciais escritos para as perguntas do seu cliente", "Botão do WhatsApp em todas as páginas", "2 rodadas de revisão", "Para dentista, advogado, estética e veterinária, textos dentro das regras do conselho"] },
         ],
       },
       {
         id: "redes", nome: "Redes sociais",
         niveis: [
-          { nome: "Pacote de posts", preco: "R$ 290",
+          { nome: "Pacote de posts", preco: "R$ 290", prazo: "Entrega em até 7 dias",
             dor: "Para quem tem uma data, um lançamento ou uma promoção e precisa de posts pensados para vender.",
             itens: ["4 posts pensados para vender", "Texto e legenda que levam o cliente a chamar no WhatsApp", "Com a cara da sua marca, não de modelo pronto"] },
           { nome: "Gestão mensal", preco: "R$ 690", sufixo: "/mês",
@@ -103,7 +105,7 @@ export const precos = {
           { nome: "Identidade essencial", preco: "R$ 890",
             dor: "Para quem está começando ou sente que a empresa parece menor do que é.",
             itens: ["Uma marca com personalidade, pensada para o seu público", "Cartão, redes e materiais com a mesma cara", "Guia rápido para qualquer pessoa aplicar certo"] },
-          { nome: "Identidade completa com manual", preco: "R$ 1.890",
+          { nome: "Identidade completa com manual", preco: "R$ 1.690",
             dor: "Para quem quer ser lembrado, com uma marca que passa mais confiança.",
             itens: ["Posicionamento: o que a sua marca diz e para quem", "Manual completo, do uniforme à fachada", "Peças de apresentação para vender melhor"] },
         ],
