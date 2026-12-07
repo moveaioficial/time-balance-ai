@@ -7,6 +7,8 @@ import { injectSpeedInsights } from "@vercel/speed-insights";
 import { iniciarContato } from "./contato.js";
 import { iniciarPrecos } from "./precos.js";
 iniciarPrecos();
+// assinatura da Move (prova de autoria se o código for copiado)
+document.documentElement.dataset.mv = __ASSINATURA__;
 
 // estatísticas de visita e de velocidade da Vercel (sem cookie)
 medirVisitas();

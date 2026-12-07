@@ -871,3 +871,9 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 @media (max-width: 900px) { .paradas-fio { left: calc(var(--lado) - 10px); } }
 
 .pr-form-nota a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.pr-pagamento { margin-top: -6px; font-size: 13.5px; color: var(--muted); }
+.pr-alvo .pr-pagamento { color: rgba(244, 241, 236, 0.8); }
+.pr-fora { max-width: 760px; margin: 22px auto 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); text-align: center; }
+.pr-fora strong { color: var(--fg); font-weight: 600; }
+/* assinatura da Move: prova de autoria caso o código seja copiado */
+:root { --move-assinatura: "MV-2889AAD7 moveai.tech"; }

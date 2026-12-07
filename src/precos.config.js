@@ -14,6 +14,7 @@ export const precos = {
       nome: "Move Start",
       frase: "Para quem quer começar a aparecer",
       preco: "R$ 990",
+      pagamento: "Pagamento único, sem mensalidade",
       prazo: "Entrega em até 10 dias",
       itens: [
         "Perfil no Google configurado para a sua empresa estar no Maps",
@@ -29,6 +30,7 @@ export const precos = {
       selo: "Recomendado",
       frase: "Para quem quer ser escolhido",
       preco: "R$ 2.490",
+      pagamento: "Pagamento único, sem mensalidade. Os posts dos 3 meses já estão no valor",
       ancora: "Separado, sairia por mais de R$ 4.500",
       prazo: "Entrega em até 20 dias",
       itens: [
@@ -44,6 +46,7 @@ export const precos = {
       nome: "Move Completo",
       frase: "Para quem quer crescer sem se preocupar",
       preco: "R$ 4.990",
+      pagamento: "Pagamento único, sem mensalidade. Os 3 meses de acompanhamento já estão no valor",
       prazo: "Entrega em até 30 dias, com 3 meses de acompanhamento",
       itens: [
         "Site completo, pensado para ser achado no Google",
@@ -54,6 +57,11 @@ export const precos = {
       suporte: "Suporte prioritário por 3 meses, com resposta em até 4 horas úteis",
     },
   ],
+
+  foraDosPacotes: {
+    titulo: "O que fica de fora dos pacotes:",
+    texto: "verba e gestão de anúncios pagos, e automações. Os pacotes arrumam a presença da sua empresa com começo, meio e fim. Depois do suporte, você decide se renova.",
+  },
 
   avulsos: {
     titulo: "Precisa de só uma coisa?",

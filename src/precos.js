@@ -7,9 +7,9 @@ const lista = (itens) => `<ul class="pr-itens">${itens.map((i) => `<li>${esc(i)}
 const valor = (o) => `<p class="pr-preco"><span class="pr-de">a partir de</span> <strong>${esc(o.preco)}</strong>${o.sufixo ? `<span class="pr-suf">${esc(o.sufixo)}</span>` : ""}</p>`;
 const botao = (msg, forte) => `<a class="${forte ? "btn" : "btn btn-linha"}" href="${wa(msg)}" target="_blank" rel="noopener noreferrer">Quero este <span class="seta">→</span></a>`;
 
-export function iniciarPrecos() {
-  const sec = document.getElementById("precos");
-  if (!sec) return;
+// HTML da seção: roda no build (vite.config.js) para a seção já sair pronta no index.html,
+// visível para o Google e para quem lê sem JavaScript.
+export function htmlPrecos() {
 
   // no celular o Presença vem primeiro no carrossel; no computador fica no meio
   const pacotes = P.pacotes.map((p) => `
@@ -18,7 +18,8 @@ export function iniciarPrecos() {
       <h3>${esc(p.nome)}</h3>
       <p class="pr-frase">${esc(p.frase)}</p>
       ${valor(p)}
-      ${p.ancora ? `<p class="pr-ancora">${esc(p.ancora).replace("R$ ", "R$&nbsp;")}</p>` : ""}
+      <p class="pr-pagamento">${esc(p.pagamento)}</p>
+      ${p.ancora ? `<p class="pr-ancora">${esc(p.ancora).replace("R$ ", () => "R$&nbsp;")}</p>` : ""}
       ${lista(p.itens)}
       <p class="pr-suporte">${esc(p.suporte)}</p>
       <p class="pr-prazo">${esc(p.prazo)}</p>
@@ -26,7 +27,7 @@ export function iniciarPrecos() {
     </article>`).join("");
 
   const abas = P.avulsos.abas;
-  sec.innerHTML = `
+  return `
     <div class="sec-cabeca">
       <p class="rotulo">Preços</p>
       <h2 class="sec-titulo">${esc(P.titulo)}</h2>
@@ -34,6 +35,7 @@ export function iniciarPrecos() {
     </div>
     <div class="pr-pacotes" tabindex="0" aria-label="Pacotes">${pacotes}</div>
     <div class="pr-pontos" aria-hidden="true">${P.pacotes.map(() => "<span></span>").join("")}</div>
+    <p class="pr-fora"><strong>${esc(P.foraDosPacotes.titulo)}</strong> ${esc(P.foraDosPacotes.texto)}</p>
 
     <div class="pr-avulsos">
       <h3 class="pr-av-titulo">${esc(P.avulsos.titulo)}</h3>
@@ -75,6 +77,12 @@ export function iniciarPrecos() {
         <p class="pr-form-nota">Você confirma o envio no WhatsApp e a gente responde em até 24 horas úteis. Seus dados servem só para esta análise (<a href="/politica-de-privacidade">política de privacidade</a>).</p>
       </form>
     </div>`;
+}
+
+export function iniciarPrecos() {
+  const sec = document.getElementById("precos");
+  if (!sec) return;
+  if (!sec.querySelector(".pr-pacotes")) sec.innerHTML = htmlPrecos();
 
   // abas com teclado (setas esquerda e direita)
   const botoes = [...sec.querySelectorAll('[role="tab"]')];
