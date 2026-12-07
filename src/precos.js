@@ -21,6 +21,7 @@ export function htmlPrecos() {
       <p class="pr-pagamento">${esc(p.pagamento)}</p>
       ${p.ancora ? `<p class="pr-ancora">${esc(p.ancora)}</p>` : ""}
       ${lista(p.itens)}
+      ${p.combo ? `<p class="pr-combo">${esc(p.combo)}</p>` : ""}
       <p class="pr-suporte">${esc(p.suporte)}</p>
       <p class="pr-prazo">${esc(p.prazo)}</p>
       ${botao(`Olá! Vim pelo site da Move AI e quero o pacote ${p.nome}.`, p.destaque)}

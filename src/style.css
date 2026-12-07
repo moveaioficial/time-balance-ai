@@ -880,17 +880,5 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 .parada-arruma b { color: var(--cyan); font-weight: 600; }
 .pr-letras { display: grid; gap: 4px; margin: 14px 0 56px; padding: 0 var(--lado); font-size: 13px; line-height: 1.5; color: var(--muted); }
 .pr-letras strong { font-weight: 600; }
-/* Apareça nas IAs */
-.ias { padding: 110px 0 100px; }
-.ias-grade, .ias-aviso { margin-left: var(--lado); margin-right: var(--lado); }
-.ias-grade { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(24px, 4vw, 56px); margin-top: 48px; align-items: start; }
-.ias-passos { list-style: none; counter-reset: p; display: grid; gap: 14px; padding: 0; margin: 0; }
-.ias-passos li { counter-increment: p; position: relative; padding: 22px 22px 22px 70px; border: 1px solid var(--line); border-radius: 18px; font-size: 16px; line-height: 1.5; color: var(--muted); }
-.ias-passos li::before { content: "0" counter(p); position: absolute; left: 22px; top: 22px; font-weight: 600; color: var(--cyan); }
-.ias-passos b { color: var(--fg); font-weight: 600; }
-.ias-oferta { display: grid; gap: 14px; padding: 28px; border-radius: 22px; background: linear-gradient(160deg, rgba(72, 21, 111, 0.55), rgba(34, 92, 158, 0.35)); border: 1px solid rgba(255, 255, 255, 0.12); }
-.ias-preco strong { font-size: 34px; }
-.ias-oferta .btn { justify-self: start; }
-.ias-aviso { max-width: 860px; margin-top: 32px; font-size: 14.5px; line-height: 1.55; color: var(--muted); }
-.ias-aviso b { color: var(--fg); }
-@media (max-width: 900px) { .ias-grade { grid-template-columns: 1fr; } }
+.pr-combo { font-size: 13.5px; line-height: 1.45; color: var(--cyan); }
+.pr-painel:has(> :nth-child(4)) { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
