@@ -19,4 +19,23 @@ User-agent: Applebot-Extended
 Allow: /
 Disallow: /obrigado
 
+# Robôs que copiam ou raspam o site inteiro (também barrados no servidor, em middleware.js)
+User-agent: HTTrack
+User-agent: Wget
+User-agent: SiteSucker
+User-agent: WebCopier
+User-agent: WebZIP
+User-agent: Teleport
+User-agent: Offline Explorer
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: SemrushBot
+User-agent: AhrefsBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: PetalBot
+User-agent: DataForSeoBot
+User-agent: BLEXBot
+Disallow: /
+
 Sitemap: https://www.moveai.tech/sitemap.xml

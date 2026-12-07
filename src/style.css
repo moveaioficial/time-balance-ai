@@ -871,3 +871,27 @@ html.com-intro .wa-flutuante, html.janela-aberta .wa-flutuante, html.menu-aberto
 @media (max-width: 900px) { .paradas-fio { left: calc(var(--lado) - 10px); } }
 
 .pr-form-nota a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.pr-pagamento { margin-top: -6px; font-size: 13.5px; color: var(--muted); }
+.pr-alvo .pr-pagamento { color: rgba(244, 241, 236, 0.8); }
+/* assinatura da Move: prova de autoria caso o código seja copiado */
+:root { --move-assinatura: "MV-2889AAD7 moveai.tech"; }
+.hero-confianca { margin-top: 18px; font-size: 14px; color: var(--muted); }
+.parada-arruma { margin-top: 12px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.parada-arruma b { color: var(--cyan); font-weight: 600; }
+.pr-letras { display: grid; gap: 4px; margin: 14px 0 56px; padding: 0 var(--lado); font-size: 13px; line-height: 1.5; color: var(--muted); }
+.pr-letras strong { font-weight: 600; }
+.pr-combo { font-size: 13.5px; line-height: 1.45; color: var(--cyan); }
+.pr-painel:has(> :nth-child(4)) { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+/* suporte "ao vivo": ponto vermelho pulsando */
+.pr-suporte::before { background: #ff3b4f; box-shadow: 0 0 0 0 rgba(255, 59, 79, 0.6); animation: aoVivo 1.6s ease-out infinite; }
+@keyframes aoVivo { 0% { box-shadow: 0 0 0 0 rgba(255, 59, 79, 0.6); opacity: 1; } 70% { box-shadow: 0 0 0 7px rgba(255, 59, 79, 0); opacity: 0.75; } 100% { box-shadow: 0 0 0 0 rgba(255, 59, 79, 0); opacity: 1; } }
+/* brilho que corre pela borda do Move Presença */
+@property --brilho { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.pr-alvo::after { content: ""; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--brilho), transparent 0deg 300deg, rgba(255, 255, 255, 0.95) 330deg, transparent 355deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: brilhoBorda 5s linear infinite; }
+@keyframes brilhoBorda { to { --brilho: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .pr-suporte::before, .pr-alvo::after { animation: none; } }
+.rodape-email { margin-top: 10px; font-size: 14px; color: rgba(255, 255, 255, 0.6); }
+.rodape-email a:hover { color: #fff; }
