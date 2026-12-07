@@ -72,6 +72,44 @@ async function lerAgenda() {
 const me = await call('GET', 'me', { fields: 'user_id,username' });
 const id = me.user_id || me.id;
 
+// Aviso por e-mail: abre uma issue no repositório (o GitHub manda e-mail para quem acompanha o repo).
+// Uma issue aberta por assunto; se já existe, só comenta. Quando o post sai, comenta e fecha.
+async function gh(method, rota, body) {
+  if (!GH || !process.env.GITHUB_TOKEN) return null;
+  const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}${rota}`, {
+    method, headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return r.ok ? r.json() : null;
+}
+async function alertar(slug, texto) {
+  try {
+    const titulo = `[Instagram] Falha ao publicar: ${slug}`;
+    const abertas = (await gh('GET', '/issues?state=open&labels=instagram-falha&per_page=50')) || [];
+    const achada = abertas.find(i => i.title === titulo);
+    if (achada) await gh('POST', `/issues/${achada.number}/comments`, { body: texto });
+    else await gh('POST', '/issues', { title: titulo, body: texto, labels: ['instagram-falha'] });
+  } catch {}
+}
+async function resolver(slug, texto) {
+  try {
+    const abertas = (await gh('GET', '/issues?state=open&labels=instagram-falha&per_page=50')) || [];
+    for (const i of abertas.filter(i => i.title.endsWith(`: ${slug}`))) {
+      await gh('POST', `/issues/${i.number}/comments`, { body: texto });
+      await gh('PATCH', `/issues/${i.number}`, { state: 'closed' });
+    }
+  } catch {}
+}
+
+// Ensaio: cria o contêiner (não publica nada; ele expira sozinho) para descobrir bloqueio da Meta antes do horário.
+async function ensaiar(item) {
+  const reel = (await fetch(`${BASE}/ig/${item.slug}/reel.mp4`, { method: 'HEAD' })).ok;
+  const dados = reel
+    ? { media_type: 'REELS', video_url: `${BASE}/ig/${item.slug}/reel.mp4` }
+    : { image_url: `${BASE}/ig/${item.slug}/01.jpg`, is_carousel_item: 'true' };
+  await call('POST', `${id}/media`, dados);
+}
+
 async function publicar(item) {
   const recentes = await call('GET', `${id}/media`, { fields: 'caption,permalink,timestamp', limit: '25' });
   const jaPostadas = new Set((recentes.data || []).map(m => (m.caption || '').split('\n')[0].trim()).filter(Boolean));
@@ -121,24 +159,55 @@ async function publicar(item) {
 
 let falhou = false, agenda = [];
 const rodadas = new Map();
+const proximaTentativa = new Map();
+const ensaiados = new Set();
+const ENSAIO_H = 2; // ensaia 2 h antes do horário
 while (true) {
   agenda = await lerAgenda();
   const agora = Date.now();
   const devidos = agenda.filter(i => {
     const t = Date.parse(i.quando);
-    return !feitos.has(i.slug) && t + ATRASO_MIN * 60e3 <= agora && agora - t <= JANELA_H * 3600e3;
+    return !feitos.has(i.slug) && t + ATRASO_MIN * 60e3 <= agora && agora - t <= JANELA_H * 3600e3
+      && (proximaTentativa.get(i.slug) || 0) <= agora;
   });
+  // ensaio antes do horário: se a Meta recusar, avisa por e-mail com tempo de agir
+  if (GH && ESPERA_MIN) for (const i of agenda) {
+    const t = Date.parse(i.quando);
+    if (ensaiados.has(i.slug) || t - agora > ENSAIO_H * 3600e3 || t <= agora) continue;
+    ensaiados.add(i.slug);
+    try { await ensaiar(i); aviso(`${i.slug}: ensaio ok, a Meta aceitou o arquivo.`); }
+    catch (e) {
+      erro(`${i.slug}: ensaio falhou: ${e.message}`);
+      await alertar(i.slug, `O ensaio de ${i.slug} (marcado para ${i.quando}) foi recusado pelo Instagram:
+
+\`${e.message}\`
+
+O sistema vai tentar de novo no horário e por até ${JANELA_H} h depois. Abra o app do Instagram e confira se a conta está normal.`);
+    }
+  }
   for (const item of devidos) {
     feitos.add(item.slug);
     // até 3 tentativas, para uma falha passageira da API não derrubar o post
     for (let tentativa = 1; tentativa <= 3; tentativa++) {
-      try { await publicar(item); break; }
+      try {
+        await publicar(item);
+        if (rodadas.get(item.slug)) await resolver(item.slug, `Resolvido: ${item.slug} saiu depois de ${rodadas.get(item.slug)} rodada(s) com falha.`);
+        break;
+      }
       catch (e) {
         erro(`${item.slug}: tentativa ${tentativa} falhou: ${e.message}`);
         if (tentativa < 3) { await sleep(60e3); continue; }
-        // falhou 3 vezes: volta para a fila e tenta de novo nos próximos minutos (até 5 rodadas)
-        rodadas.set(item.slug, (rodadas.get(item.slug) || 0) + 1);
-        if (rodadas.get(item.slug) < 5) feitos.delete(item.slug); else falhou = true;
+        // falhou 3 vezes: avisa por e-mail (só na 1ª rodada) e tenta de novo a cada 10 min enquanto estiver na janela de 6 h
+        const n = (rodadas.get(item.slug) || 0) + 1;
+        rodadas.set(item.slug, n);
+        falhou = true;
+        if (n === 1) await alertar(item.slug, `${item.slug} (marcado para ${item.quando}) não saiu. Erro do Instagram:
+
+\`${e.message}\`
+
+O sistema continua tentando a cada 10 minutos por até ${JANELA_H} h depois do horário. Se não sair, reagende pela agenda.json.`);
+        feitos.delete(item.slug);
+        proximaTentativa.set(item.slug, Date.now() + 10 * 60e3);
       }
     }
   }
