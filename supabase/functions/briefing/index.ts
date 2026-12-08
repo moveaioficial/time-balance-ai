@@ -1,7 +1,7 @@
 // Edge Function "briefing": recebe o briefing de moveai.tech/briefing, grava em public.briefings,
 // libera o envio dos anexos para o bucket privado "briefings" e avisa a Move por e-mail (Resend).
 //
-// POST { action: "enviar", dados, arquivos: [{ nome, tipo, tamanho }], ms, website }
+// POST { action: "enviar", dados: { empresa, whatsapp, servico, respostas }, arquivos: [{ nome, tipo, tamanho }], ms, website }
 //   -> { protocolo, chave, uploads: [{ nome, path, token }] }
 // POST { action: "concluir", chave }   (depois dos uploads, ou logo após "enviar" se não houver arquivos)
 //   -> { ok: true }
@@ -32,25 +32,13 @@ const MAX_BYTES = 10 * 1024 * 1024;
 const TIPOS = ["image/png", "image/jpeg", "image/webp", "image/svg+xml", "application/pdf"];
 const BUCKET = "briefings";
 
-// ---------- o que o formulário pode mandar (versão 1) ----------
-const OPCOES: Record<string, Record<string, string>> = {
-  servico: { site: "Site", marca: "Identidade visual", redes: "Redes sociais e Google" },
-  tem: { site: "Site", instagram: "Instagram", google: "Perfil da Empresa no Google", logo: "Logo / identidade visual" },
-  logo: { sim: "Sim", nao: "Não", nao_sei: "Ainda não sei" },
-  objetivo: { google: "Conseguir mais clientes pelo Google", site: "Ter um site profissional que gere oportunidades", marca: "Criar uma nova identidade visual", redes: "Melhorar a presença nas redes sociais", outro: "Outro" },
-  prazo: { ja: "O quanto antes", mes: "Ainda este mês", proximo: "No mês que vem", sem_pressa: "Sem pressa" },
-  site_dominio: { sim: "Sim", nao: "Não", nao_sei: "Não sei" },
-  redes_atende: { eu: "Eu mesmo(a)", equipe: "Alguém da equipe", ninguem: "Ninguém fixo" },
-  redes_fotos: { semana: "Toda semana", quinzena: "A cada 15 dias", mes: "Uma vez por mês", raro: "Quase nunca" },
-};
-const TEXTOS: Record<string, number> = { vende: 300, publico: 300, logo_link: 300, objetivo_outro: 300, site_dominio_qual: 120, site_atual: 300, marca_refs: 600 };
-const ROTULOS: Record<string, string> = {
-  vende: "O que vende", publico: "Para quem vende", tem: "Já tem", logo: "Tem logo ou cores para manter", logo_link: "Link da logo / Instagram",
-  objetivo: "Objetivo principal", objetivo_outro: "Objetivo (outro)", prazo: "Quando quer começar",
-  site_dominio: "Tem domínio", site_dominio_qual: "Domínio", site_atual: "Site atual",
-  marca_refs: "Referências de marca", redes_atende: "Quem atende o WhatsApp", redes_fotos: "Frequência de fotos e vídeos reais",
-};
-const EXTRAS: Record<string, string[]> = { site: ["site_dominio", "site_dominio_qual", "site_atual"], marca: ["marca_refs"], redes: ["redes_atende", "redes_fotos"] };
+// ---------- o que o formulário pode mandar: perguntas.json (cópia de src/briefing.perguntas.json) ----------
+import P from "./perguntas.json" with { type: "json" };
+type Q = { id: string; tipo: string; rotulo: string; opcoes?: string[][]; max?: number; mostraSe?: { id: string; valores: string[] } };
+const SERVICOS: Record<string, { rotulo: string }> = P.servicos;
+const perguntasDe = (servico: string | null): Q[] => [...P.empresa, ...(servico ? P.porServico[servico as keyof typeof P.porServico].perguntas : P.geral.perguntas), ...P.final] as Q[];
+// todas as perguntas, para o e-mail achar o rótulo de qualquer resposta
+const TODAS: Record<string, Q> = Object.fromEntries([...P.empresa, ...P.geral.perguntas, ...P.final, ...Object.values(P.porServico).flatMap((s) => s.perguntas)].map((q) => [q.id, q as Q]));
 
 // ---------- utilidades ----------
 function cors(origin: string | null): Record<string, string> {
@@ -74,24 +62,29 @@ function nomeArquivo(n: string) {
   return base || "arquivo";
 }
 
-// Valida e normaliza as respostas: só chaves conhecidas, só opções da lista, textos com tamanho máximo.
+// Valida e normaliza as respostas: só perguntas do serviço, só opções da lista, textos com tamanho máximo,
+// e só perguntas cuja condição (mostraSe) foi atendida.
 function normaliza(d: Record<string, unknown>, servico: string | null) {
   const r: Record<string, unknown> = {};
-  for (const [k, max] of Object.entries(TEXTOS)) { const v = limpa(d[k], max); if (v) r[k] = v; }
-  for (const k of ["logo", "objetivo", "prazo", "site_dominio", "redes_atende", "redes_fotos"]) {
-    const v = limpa(d[k], 20); if (v && OPCOES[k][v]) r[k] = v;
+  const lista = perguntasDe(servico);
+  for (const q of lista) {
+    const v = d[q.id];
+    const validas = new Set((q.opcoes ?? []).map((o) => o[0]));
+    if (["texto", "area", "url"].includes(q.tipo)) { const s = limpa(v, q.max ?? 300); if (s) r[q.id] = s; }
+    else if (q.tipo === "radio") { const s = limpa(v, 30); if (validas.has(s)) r[q.id] = s; }
+    else if (q.tipo === "multi" || q.tipo === "cores") {
+      if (Array.isArray(v)) { const a = [...new Set(v.map((x) => limpa(x, 30)).filter((x) => validas.has(x)))].slice(0, q.max ?? 20); if (a.length) r[q.id] = a; }
+    }
   }
-  if (Array.isArray(d.tem)) { const t = [...new Set(d.tem.map((x) => limpa(x, 20)).filter((x) => OPCOES.tem[x]))]; if (t.length) r.tem = t; }
-  // perguntas de um serviço só ficam se o serviço for esse
-  for (const [s, ks] of Object.entries(EXTRAS)) if (s !== servico) for (const k of ks) delete r[k];
-  if (r.objetivo !== "outro") delete r.objetivo_outro;
+  for (const q of lista) if (q.mostraSe && r[q.id] !== undefined && !q.mostraSe.valores.includes(r[q.mostraSe.id] as string)) delete r[q.id];
   return r;
 }
 
 // ---------- aviso por e-mail ----------
 function valorLegivel(k: string, v: unknown) {
-  if (Array.isArray(v)) return v.map((x) => OPCOES[k]?.[x] ?? x).join(", ");
-  return OPCOES[k]?.[v as string] ?? String(v);
+  const ops = Object.fromEntries((TODAS[k]?.opcoes ?? []).map((o) => [o[0], o[1]]));
+  if (Array.isArray(v)) return v.map((x) => ops[x] ?? x).join(", ");
+  return ops[v as string] ?? String(v);
 }
 async function avisar(b: Record<string, any>) {
   const chave = env("RESEND_API_KEY");
@@ -104,8 +97,8 @@ async function avisar(b: Record<string, any>) {
   const linhas: [string, string][] = [
     ["Empresa", b.empresa],
     ["WhatsApp", b.whatsapp.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3")],
-    ["Serviço", b.servico ? `${OPCOES.servico[b.servico]} (${b.servico_origem === "link" ? "veio no link" : "escolhido pelo cliente"})` : "Não informado"],
-    ...Object.entries(b.respostas as Record<string, unknown>).map(([k, v]) => [ROTULOS[k] ?? k, valorLegivel(k, v)] as [string, string]),
+    ["Serviço", b.servico ? `${SERVICOS[b.servico]?.rotulo ?? b.servico} (${b.servico_origem === "link" ? "veio no link" : "escolhido pelo cliente"})` : "Não informado"],
+    ...Object.entries(b.respostas as Record<string, unknown>).map(([k, v]) => [TODAS[k]?.rotulo ?? k, valorLegivel(k, v)] as [string, string]),
   ];
   const wa = `https://wa.me/55${b.whatsapp}`;
   const html = `<div style="font-family:Arial,sans-serif;color:#1a1424;max-width:620px">
@@ -162,8 +155,8 @@ async function enviar(body: Record<string, any>, req: Request, origin: string | 
 
   const servicoLink = limpa(body.servico_link, 10);
   const servicoEsc = limpa(d.servico, 10);
-  const servico = OPCOES.servico[servicoLink] ? servicoLink : OPCOES.servico[servicoEsc] ? servicoEsc : null;
-  const servico_origem = OPCOES.servico[servicoLink] ? "link" : servico ? "escolha" : "nenhum";
+  const servico = SERVICOS[servicoLink] ? servicoLink : SERVICOS[servicoEsc] ? servicoEsc : null;
+  const servico_origem = SERVICOS[servicoLink] ? "link" : servico ? "escolha" : "nenhum";
 
   const arquivos = Array.isArray(body.arquivos) ? body.arquivos.slice(0, MAX_ARQUIVOS + 1) : [];
   if (arquivos.length > MAX_ARQUIVOS) return json({ error: "arquivos_demais" }, 400, origin);
@@ -179,9 +172,9 @@ async function enviar(body: Record<string, any>, req: Request, origin: string | 
   ]);
   if ((porIp ?? 0) >= LIMITE_POR_IP_HORA || (geral ?? 0) >= LIMITE_GERAL_DIA) return json({ error: "limite" }, 429, origin);
 
-  const respostas = normaliza(d, servico);
+  const respostas = normaliza((d.respostas && typeof d.respostas === "object" ? d.respostas : d) as Record<string, unknown>, servico);
   const { data: novo, error } = await db.from("briefings")
-    .insert({ protocolo: protocolo(), servico, servico_origem, empresa, whatsapp, respostas, ip_hash })
+    .insert({ protocolo: protocolo(), servico, servico_origem, empresa, whatsapp, respostas, ip_hash, versao_formulario: P.versao })
     .select("id, protocolo").single();
   if (error || !novo) { console.error("briefing: insert", error); return json({ error: "erro_interno" }, 500, origin); }
 

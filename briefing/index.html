@@ -33,7 +33,7 @@
   <main id="conteudo" class="bf">
     <section class="bf-intro">
       <p class="bf-selo" id="bf-selo" hidden><span aria-hidden="true"></span><b></b></p>
-      <h1 class="bf-h1">Vamos conhecer melhor o seu <em>negócio</em>?</h1>
+      <h1 class="bf-h1"><span>Vamos conhecer melhor</span> <span>o seu <em>negócio</em>?</span></h1>
       <p class="bf-sub">Algumas informações rápidas para entendermos suas necessidades e começarmos seu projeto da melhor forma.</p>
       <ul class="bf-fatos" aria-label="Como é o briefing">
         <li>Cerca de 2 minutos</li>
@@ -46,7 +46,7 @@
       <noscript><p class="bf-noscript">Este formulário precisa de JavaScript. Se preferir, mande as informações pelo <a href="https://wa.me/5511966235414">WhatsApp da Move</a>.</p></noscript>
 
       <div class="bf-progresso" aria-hidden="true">
-        <ol class="bf-passos"><li class="ativo"><i>1</i><span>Empresa</span></li><li><i>2</i><span>Situação</span></li><li><i>3</i><span>Prazo e contato</span></li></ol>
+        <ol class="bf-passos"><li class="ativo"><i>1</i><span>Empresa</span></li><li><i>2</i><span>Detalhes</span></li><li><i>3</i><span>Prazo e contato</span></li></ol>
         <div class="bf-barra"><i></i></div>
       </div>
       <p class="bf-etapa-n" aria-live="polite">Etapa <b>1</b> de 3</p>
@@ -56,100 +56,32 @@
       <form class="bf-form" id="bf-form" novalidate>
         <input class="form-isca" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-        <!-- ETAPA 1 -->
+        <!-- ETAPA 1: empresa e serviço -->
         <fieldset class="bf-etapa" data-etapa="0">
           <legend class="sr">Sua empresa</legend>
           <label class="campo"><span>Nome da empresa <b class="bf-obr">obrigatório</b></span>
             <input name="empresa" type="text" maxlength="160" autocomplete="organization" placeholder="Ex.: Padaria Pão Quente" required aria-describedby="erro-empresa" />
             <em class="campo-erro" id="erro-empresa" data-erro="empresa"></em></label>
-          <label class="campo"><span>O que ela vende?</span>
-            <input name="vende" type="text" maxlength="300" placeholder="Pode responder em uma frase" /></label>
-          <label class="campo"><span>Para quem você vende?</span>
-            <input name="publico" type="text" maxlength="300" placeholder="Ex.: famílias do bairro, empresas da região" /></label>
+          <div class="bf-perguntas" data-grupo="empresa"></div>
           <fieldset class="opcoes bf-servico" id="bf-servico">
-            <legend>Qual serviço te interessa? <small>(opcional)</small></legend>
-            <label class="opcao bf-radio"><input type="radio" name="servico" value="site" /><span>Site</span></label>
-            <label class="opcao bf-radio"><input type="radio" name="servico" value="marca" /><span>Identidade visual</span></label>
-            <label class="opcao bf-radio"><input type="radio" name="servico" value="redes" /><span>Redes sociais e Google</span></label>
-            <label class="opcao bf-radio"><input type="radio" name="servico" value="" /><span>Ainda não sei</span></label>
+            <legend>Qual serviço te interessa? <small>(opcional, muda as próximas perguntas)</small></legend>
+            <div class="bf-servicos"></div>
           </fieldset>
         </fieldset>
 
-        <!-- ETAPA 2 -->
+        <!-- ETAPA 2: perguntas do serviço (montadas pelo briefing.perguntas.json) -->
         <fieldset class="bf-etapa" data-etapa="1" hidden>
-          <legend class="sr">Onde vocês estão</legend>
-          <fieldset class="opcoes">
-            <legend>O que a sua empresa já tem? <small>(marque quantos quiser)</small></legend>
-            <div class="bf-chips" data-opcoes="tem" data-tipo="checkbox"></div>
-          </fieldset>
-          <fieldset class="opcoes">
-            <legend>Já tem uma logo ou cores que gostaria de manter?</legend>
-            <div class="bf-chips" data-opcoes="logo" data-tipo="radio"></div>
-          </fieldset>
-          <div class="bf-sub-bloco" data-mostra="logo=sim" hidden>
-            <label class="campo"><span>Link do Instagram ou da logo <small>(opcional)</small></span>
-              <input name="logo_link" type="url" inputmode="url" maxlength="300" placeholder="instagram.com/suaempresa" /></label>
-            <div class="bf-arquivos" data-arquivos="logo">
-              <span class="bf-arq-rotulo">Ou envie o arquivo da logo <small>(PNG, JPG, SVG ou PDF, até 10 MB)</small></span>
-              <label class="bf-arq-botao"><input type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.pdf" multiple /><span>Escolher arquivo</span></label>
-              <ul class="bf-arq-lista" aria-live="polite"></ul>
-            </div>
-          </div>
-          <fieldset class="opcoes">
-            <legend>Qual é o principal objetivo agora?</legend>
-            <div class="bf-chips bf-chips-col" data-opcoes="objetivo" data-tipo="radio"></div>
-          </fieldset>
-          <label class="campo bf-sub-bloco" data-mostra="objetivo=outro" hidden><span>Conta em poucas palavras</span>
-            <input name="objetivo_outro" type="text" maxlength="300" placeholder="O que você quer conseguir?" /></label>
+          <legend class="sr">Detalhes do serviço</legend>
+          <div class="bf-perguntas" data-grupo="servico"></div>
         </fieldset>
 
-        <!-- ETAPA 3 -->
+        <!-- ETAPA 3: prazo e contato -->
         <fieldset class="bf-etapa" data-etapa="2" hidden>
           <legend class="sr">Prazo e contato</legend>
-
-          <div class="bf-extra" data-servico="site" hidden>
-            <p class="bf-extra-titulo">Sobre o seu site</p>
-            <fieldset class="opcoes">
-              <legend>Já tem um domínio? <small>(o endereço, tipo suaempresa.com.br)</small></legend>
-              <div class="bf-chips" data-opcoes="site_dominio" data-tipo="radio"></div>
-            </fieldset>
-            <label class="campo bf-sub-bloco" data-mostra="site_dominio=sim" hidden><span>Qual é?</span>
-              <input name="site_dominio_qual" type="text" maxlength="120" autocapitalize="off" placeholder="suaempresa.com.br" /></label>
-            <label class="campo"><span>Já tem um site no ar? Cole o endereço <small>(opcional)</small></span>
-              <input name="site_atual" type="url" inputmode="url" maxlength="300" autocapitalize="off" placeholder="www.suaempresa.com.br" /></label>
-          </div>
-
-          <div class="bf-extra" data-servico="marca" hidden>
-            <p class="bf-extra-titulo">Sobre a sua identidade visual</p>
-            <label class="campo"><span>Marcas que você acha bonitas <small>(2 ou 3 links, um por linha)</small></span>
-              <textarea name="marca_refs" rows="3" maxlength="600" autocapitalize="off" placeholder="instagram.com/marca1&#10;instagram.com/marca2"></textarea></label>
-            <div class="bf-arquivos" data-arquivos="referencia">
-              <span class="bf-arq-rotulo">Ou envie imagens de referência <small>(até 10 MB cada)</small></span>
-              <label class="bf-arq-botao"><input type="file" accept=".png,.jpg,.jpeg,.webp,.pdf" multiple /><span>Escolher imagens</span></label>
-              <ul class="bf-arq-lista" aria-live="polite"></ul>
-            </div>
-          </div>
-
-          <div class="bf-extra" data-servico="redes" hidden>
-            <p class="bf-extra-titulo">Sobre redes sociais e Google</p>
-            <fieldset class="opcoes">
-              <legend>Quem atende o WhatsApp da empresa hoje?</legend>
-              <div class="bf-chips" data-opcoes="redes_atende" data-tipo="radio"></div>
-            </fieldset>
-            <fieldset class="opcoes">
-              <legend>Com que frequência você consegue mandar fotos e vídeos reais do negócio?</legend>
-              <div class="bf-chips" data-opcoes="redes_fotos" data-tipo="radio"></div>
-            </fieldset>
-          </div>
-
-          <fieldset class="opcoes">
-            <legend>Quando você gostaria de começar?</legend>
-            <div class="bf-chips" data-opcoes="prazo" data-tipo="radio"></div>
-          </fieldset>
+          <div class="bf-perguntas" data-grupo="final"></div>
           <label class="campo"><span>Melhor WhatsApp para falar com você <b class="bf-obr">obrigatório</b></span>
             <input name="whatsapp" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 99999-9999" required aria-describedby="erro-whatsapp" />
             <em class="campo-erro" id="erro-whatsapp" data-erro="whatsapp"></em></label>
-
           <p class="bf-lgpd">A Move usa estas informações só para preparar e tocar o seu projeto, e guarda tudo por até 18 meses, com acesso restrito à equipe. Você pode pedir para ver, corrigir ou apagar os dados quando quiser. Detalhes na <a href="/politica-de-privacidade#briefing" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>.</p>
         </fieldset>
 

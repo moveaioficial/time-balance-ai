@@ -1,8 +1,8 @@
 // Página /briefing: formulário em 3 etapas que o cliente preenche depois de aceitar a proposta.
+// As perguntas vêm de briefing.perguntas.json: a etapa 2 muda conforme o serviço (pelo link ?servico= ou escolhido).
 // Envia para a Edge Function "briefing" (Supabase), que grava, libera os anexos e avisa a Move por e-mail.
-// Com ?servico=site|marca|redes no link, mostra só as perguntas extras desse serviço.
 import { inject as medirVisitas } from "@vercel/analytics";
-import { SERVICOS, ETAPAS, OPCOES, ARQUIVOS } from "./briefing.config.js";
+import P from "./briefing.perguntas.json";
 
 document.documentElement.dataset.mv = __ASSINATURA__;
 medirVisitas();
@@ -10,6 +10,7 @@ medirVisitas();
 const SB_URL = import.meta.env.VITE_SUPABASE_URL;
 const SB_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const WHATS_MOVE = "5511966235414";
+const ARQ = { max: 5, maxBytes: 10 * 1024 * 1024, tipos: ["image/png", "image/jpeg", "image/webp", "image/svg+xml", "application/pdf"], aceita: ".png,.jpg,.jpeg,.webp,.svg,.pdf" };
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -22,41 +23,87 @@ const btVoltar = $(".bf-voltar"), btAvancar = $(".bf-avancar"), btEnviar = $(".b
 const inicio = Date.now();
 let atual = 0;
 
+/* ---------- desenhar perguntas ---------- */
+const ajuda = (q) => (q.ajuda ? ` <small>(${esc(q.ajuda)})</small>` : "");
+function pergunta(q) {
+  const cond = q.mostraSe ? ` data-se="${q.mostraSe.id}" data-valores="${q.mostraSe.valores.join(",")}"` : "";
+  const id = `q-${q.id}`;
+  if (["texto", "url"].includes(q.tipo))
+    return `<label class="campo"${cond}><span>${esc(q.rotulo)}${ajuda(q)}</span><input id="${id}" name="${q.id}" type="${q.tipo === "url" ? "url" : "text"}"${q.tipo === "url" ? ' inputmode="url" autocapitalize="off"' : ""} maxlength="${q.max}" placeholder="${esc(q.placeholder || "")}" /></label>`;
+  if (q.tipo === "area")
+    return `<label class="campo"${cond}><span>${esc(q.rotulo)}${ajuda(q)}</span><textarea id="${id}" name="${q.id}" rows="3" maxlength="${q.max}"${q.links ? ' autocapitalize="off"' : ""} placeholder="${esc(q.placeholder || "")}"></textarea></label>`;
+  if (q.tipo === "arquivos")
+    return `<div class="bf-arquivos" data-arquivos="${q.origem}"${cond}><span class="bf-arq-rotulo">${esc(q.rotulo)} <small>(${esc(q.ajuda || "PNG, JPG, SVG ou PDF")}, até 10 MB)</small></span>
+      <label class="bf-arq-botao"><input type="file" accept="${ARQ.aceita}" multiple /><span>Escolher arquivo</span></label><ul class="bf-arq-lista" aria-live="polite"></ul></div>`;
+  const tipo = q.tipo === "radio" ? "radio" : "checkbox";
+  const limite = q.max && tipo === "checkbox" ? ` data-max="${q.max}"` : "";
+  const chips = q.opcoes.map(([v, r, cor]) => {
+    const bola = q.tipo === "cores" ? (cor ? `<i class="bf-cor" style="--c:${cor}"></i>` : `<i class="bf-cor bf-cor-livre"></i>`) : "";
+    return `<label class="opcao${tipo === "radio" ? " bf-radio" : ""}${q.tipo === "cores" ? " bf-chip-cor" : ""}"><input type="${tipo}" name="${q.id}" value="${v}" /><span>${bola}${esc(r)}</span></label>`;
+  }).join("");
+  const col = q.opcoes.some(([, r]) => r.length > 28) ? " bf-chips-col" : "";
+  return `<fieldset class="opcoes"${cond}${limite}><legend>${esc(q.rotulo)}${ajuda(q)}</legend><div class="bf-chips${col}">${chips}</div></fieldset>`;
+}
+const desenha = (grupo, lista) => ($(`[data-grupo="${grupo}"]`, form).innerHTML = lista.map(pergunta).join(""));
+desenha("empresa", P.empresa);
+desenha("final", P.final);
+
 /* ---------- serviço: pelo link ou escolhido ---------- */
 const doLink = new URLSearchParams(location.search).get("servico")?.toLowerCase();
-const servicoLink = SERVICOS[doLink] ? doLink : null;
+const servicoLink = P.servicos[doLink] ? doLink : null;
 if (servicoLink) {
   $("#bf-servico").remove();
   const selo = $("#bf-selo");
-  $("b", selo).textContent = `Briefing de ${SERVICOS[servicoLink].curto}`;
+  $("b", selo).textContent = `Briefing de ${P.servicos[servicoLink].curto}`;
   selo.hidden = false;
+} else {
+  $(".bf-servicos", form).innerHTML = [...Object.entries(P.servicos), ["", { rotulo: "Ainda não sei", descricao: "A gente ajuda a escolher" }]]
+    .map(([v, s]) => `<label class="bf-servico-card"><input type="radio" name="servico" value="${v}" /><span><b>${esc(s.rotulo)}</b><small>${esc(s.descricao)}</small></span></label>`).join("");
 }
 const servicoAtual = () => servicoLink || form.querySelector('[name="servico"]:checked')?.value || "";
-
-/* ---------- chips a partir da configuração ---------- */
-for (const caixa of $$("[data-opcoes]", form)) {
-  const nome = caixa.dataset.opcoes, tipo = caixa.dataset.tipo;
-  caixa.innerHTML = OPCOES[nome].map(([v, r]) => `<label class="opcao${tipo === "radio" ? " bf-radio" : ""}"><input type="${tipo}" name="${nome}" value="${v}" /><span>${esc(r)}</span></label>`).join("");
+const blocoServico = (s) => (s ? P.porServico[s] : P.geral);
+let servicoDesenhado = null;
+function montaEtapaServico() {
+  const s = servicoAtual();
+  if (s === servicoDesenhado) return;
+  servicoDesenhado = s;
+  desenha("servico", blocoServico(s).perguntas);
+  // arquivos de um serviço que saiu da tela não vão junto
+  for (let i = arquivos.length - 1; i >= 0; i--) if (!$(`[data-arquivos="${arquivos[i].origem}"]`, form)) arquivos.splice(i, 1);
+  ligaArquivos();
+  desenhaArquivos();
+  atualizaDependentes();
 }
-// rádio que desmarca com um segundo toque (tudo é opcional)
+
+/* ---------- rádio que desmarca com um segundo toque (tudo é opcional) ---------- */
 form.addEventListener("click", (e) => {
-  const r = e.target.closest('.bf-radio input[type="radio"]');
-  if (!r) return;
+  const r = e.target.closest('input[type="radio"]');
+  if (!r || r.name === "servico") return;
   if (r.dataset.marcado === "1") { r.checked = false; r.dataset.marcado = ""; r.dispatchEvent(new Event("change", { bubbles: true })); }
   else { $$(`[name="${r.name}"]`, form).forEach((o) => (o.dataset.marcado = "")); r.dataset.marcado = "1"; }
 });
 
+/* ---------- limite de escolhas ("até 3") ---------- */
+form.addEventListener("change", (e) => {
+  const caixa = e.target.closest("[data-max]");
+  if (!caixa) return;
+  const max = Number(caixa.dataset.max);
+  const marcados = $$("input:checked", caixa);
+  // "Deixo com vocês" exclui as cores
+  if (e.target.value === "livre" && e.target.checked) marcados.filter((i) => i !== e.target).forEach((i) => (i.checked = false));
+  else if (e.target.checked) { const livre = $('input[value="livre"]', caixa); if (livre) livre.checked = false; }
+  const agora = $$("input:checked", caixa).length;
+  $$("input:not(:checked)", caixa).forEach((i) => (i.disabled = agora >= max && i.value !== "livre"));
+});
+
 /* ---------- mostrar e esconder o que depende de resposta ---------- */
 function atualizaDependentes() {
-  for (const bloco of $$("[data-mostra]", form)) {
-    const [campo, valor] = bloco.dataset.mostra.split("=");
-    bloco.hidden = form.querySelector(`[name="${campo}"]:checked`)?.value !== valor;
+  for (const bloco of $$("[data-se]", form)) {
+    const v = form.querySelector(`[name="${bloco.dataset.se}"]:checked`)?.value;
+    bloco.hidden = !bloco.dataset.valores.split(",").includes(v);
   }
-  const s = servicoAtual();
-  for (const bloco of $$("[data-servico]", form)) bloco.hidden = bloco.dataset.servico !== s;
 }
 form.addEventListener("change", atualizaDependentes);
-atualizaDependentes();
 
 /* ---------- WhatsApp ---------- */
 const formataWhats = (v) => {
@@ -69,7 +116,6 @@ const formataWhats = (v) => {
 const whatsOk = (v) => /^[1-9]{2}9?\d{8}$/.test(v.replace(/\D/g, ""));
 form.whatsapp.addEventListener("input", () => { form.whatsapp.value = formataWhats(form.whatsapp.value); marca("whatsapp"); });
 form.empresa.addEventListener("input", () => marca("empresa"));
-
 function marca(campo, msg) {
   $(`[data-erro="${campo}"]`, form).textContent = msg || "";
   form[campo].toggleAttribute("aria-invalid", !!msg);
@@ -85,20 +131,24 @@ function desenhaArquivos() {
       `<li><span class="bf-arq-nome">${esc(a.file.name)}</span><small>${tamanho(a.file.size)}</small><button type="button" data-tira="${i}" aria-label="Tirar ${esc(a.file.name)}">×</button></li>`)).join("");
   }
 }
-for (const caixa of $$("[data-arquivos]", form)) {
-  const input = $('input[type="file"]', caixa);
-  input.addEventListener("change", () => {
-    const problemas = [];
-    for (const f of input.files) {
-      if (arquivos.length >= ARQUIVOS.max) { problemas.push(`dá para mandar até ${ARQUIVOS.max} arquivos`); break; }
-      if (!ARQUIVOS.tipos.includes(f.type)) { problemas.push(`"${f.name}" não é PNG, JPG, WEBP, SVG ou PDF`); continue; }
-      if (f.size > ARQUIVOS.maxBytes) { problemas.push(`"${f.name}" passa de 10 MB`); continue; }
-      if (!arquivos.some((a) => a.file.name === f.name && a.file.size === f.size)) arquivos.push({ file: f, origem: caixa.dataset.arquivos });
-    }
-    input.value = "";
-    desenhaArquivos();
-    mostraErro(problemas.length ? `Não deu para anexar: ${problemas.join("; ")}.` : "");
-  });
+function ligaArquivos() {
+  for (const caixa of $$("[data-arquivos]", form)) {
+    const input = $('input[type="file"]', caixa);
+    if (input.dataset.ligado) continue;
+    input.dataset.ligado = "1";
+    input.addEventListener("change", () => {
+      const problemas = [];
+      for (const f of input.files) {
+        if (arquivos.length >= ARQ.max) { problemas.push(`dá para mandar até ${ARQ.max} arquivos`); break; }
+        if (!ARQ.tipos.includes(f.type)) { problemas.push(`"${f.name}" não é PNG, JPG, WEBP, SVG ou PDF`); continue; }
+        if (f.size > ARQ.maxBytes) { problemas.push(`"${f.name}" passa de 10 MB`); continue; }
+        if (!arquivos.some((a) => a.file.name === f.name && a.file.size === f.size)) arquivos.push({ file: f, origem: caixa.dataset.arquivos });
+      }
+      input.value = "";
+      desenhaArquivos();
+      mostraErro(problemas.length ? `Não deu para anexar: ${problemas.join("; ")}.` : "");
+    });
+  }
 }
 form.addEventListener("click", (e) => {
   const b = e.target.closest("[data-tira]");
@@ -110,18 +160,24 @@ function mostraErro(msg, html = false) {
   erroGeral[html ? "innerHTML" : "textContent"] = msg;
   erroGeral.hidden = !msg;
 }
+const TITULOS = [
+  () => ({ titulo: "Sua empresa", sub: "O básico para a gente começar." }),
+  () => blocoServico(servicoAtual()),
+  () => ({ titulo: "Prazo e contato", sub: "Último passo. Falta pouco." }),
+];
 function vaiPara(n, foco = true) {
+  if (n === 1) montaEtapaServico();
   atual = n;
   etapas.forEach((el, i) => (el.hidden = i !== n));
-  const e = ETAPAS[n];
+  const e = TITULOS[n]();
   $(".bf-etapa-n b").textContent = n + 1;
   $(".bf-etapa-titulo").textContent = e.titulo;
   $(".bf-etapa-sub").textContent = e.sub;
   $$(".bf-passos li").forEach((li, i) => { li.classList.toggle("ativo", i === n); li.classList.toggle("feito", i < n); });
-  $(".bf-barra i").style.transform = `scaleX(${(n + 1) / ETAPAS.length})`;
+  $(".bf-barra i").style.transform = `scaleX(${(n + 1) / etapas.length})`;
   btVoltar.hidden = n === 0;
-  btAvancar.hidden = n === ETAPAS.length - 1;
-  btEnviar.hidden = n !== ETAPAS.length - 1;
+  btAvancar.hidden = n === etapas.length - 1;
+  btEnviar.hidden = n !== etapas.length - 1;
   mostraErro("");
   const el = etapas[n];
   el.classList.remove("entra"); void el.offsetWidth; el.classList.add("entra");
@@ -140,28 +196,29 @@ function validaEtapa(n) {
 }
 btAvancar.addEventListener("click", () => { if (validaEtapa(atual)) vaiPara(atual + 1); });
 btVoltar.addEventListener("click", () => vaiPara(atual - 1));
-// Enter num campo de texto avança em vez de enviar o formulário inteiro
 form.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && e.target.matches("input:not([type=checkbox]):not([type=radio]):not([type=file])") && atual < ETAPAS.length - 1) {
+  if (e.key === "Enter" && e.target.matches("input:not([type=checkbox]):not([type=radio]):not([type=file])") && atual < etapas.length - 1) {
     e.preventDefault(); btAvancar.click();
   }
 });
 vaiPara(0, false);
 
 /* ---------- envio ---------- */
-const coleta = () => {
-  const v = (n) => form[n]?.value?.trim() ?? "";
-  const marcado = (n) => form.querySelector(`[name="${n}"]:checked`)?.value ?? "";
-  return {
-    empresa: v("empresa"), vende: v("vende"), publico: v("publico"), servico: servicoLink ? "" : marcado("servico"),
-    tem: $$('[name="tem"]:checked', form).map((c) => c.value),
-    logo: marcado("logo"), logo_link: marcado("logo") === "sim" ? v("logo_link") : "",
-    objetivo: marcado("objetivo"), objetivo_outro: v("objetivo_outro"),
-    site_dominio: marcado("site_dominio"), site_dominio_qual: v("site_dominio_qual"), site_atual: v("site_atual"),
-    marca_refs: v("marca_refs"), redes_atende: marcado("redes_atende"), redes_fotos: marcado("redes_fotos"),
-    prazo: marcado("prazo"), whatsapp: form.whatsapp.value.replace(/\D/g, ""),
-  };
-};
+// junta as respostas visíveis: pergunta escondida (condição não atendida) não vai
+function coleta() {
+  const respostas = {};
+  const s = servicoAtual();
+  const lista = [...P.empresa, ...blocoServico(s).perguntas, ...P.final];
+  for (const q of lista) {
+    if (q.tipo === "arquivos") continue;
+    const el = form.querySelector(`[name="${q.id}"]`);
+    if (!el || el.closest("[data-se][hidden]")) continue;
+    if (q.tipo === "radio") { const v = form.querySelector(`[name="${q.id}"]:checked`)?.value; if (v) respostas[q.id] = v; }
+    else if (q.tipo === "multi" || q.tipo === "cores") { const v = $$(`[name="${q.id}"]:checked`, form).map((c) => c.value); if (v.length) respostas[q.id] = v; }
+    else { const v = el.value.trim(); if (v) respostas[q.id] = v; }
+  }
+  return { empresa: form.empresa.value.trim(), whatsapp: form.whatsapp.value.replace(/\D/g, ""), servico: servicoLink ? "" : s, respostas };
+}
 async function chama(corpo) {
   let r;
   try {
@@ -194,7 +251,7 @@ form.addEventListener("submit", async (e) => {
   try {
     if (!SB_URL || !SB_KEY) throw { code: "config" };
     const resp = await chama({
-      action: "enviar", dados, servico_link: servicoLink || "", ms: Date.now() - inicio, website: form.website.value,
+      action: "enviar", versao: P.versao, dados, servico_link: servicoLink || "", ms: Date.now() - inicio, website: form.website.value,
       arquivos: arquivos.map(({ file, origem }) => ({ nome: `${origem}-${file.name}`, tipo: file.type, tamanho: file.size })),
     });
     let falharam = 0;
@@ -222,7 +279,7 @@ function feito(protocolo, dados, enviados, falharam) {
   $(".bf-feito-texto").textContent = `Obrigado, ${dados.empresa}. A gente recebeu as suas respostas e vai falar com você no WhatsApp ${tel} em até 24 horas úteis.`;
   $(".bf-protocolo").textContent = protocolo;
   $(".bf-r-empresa").textContent = dados.empresa;
-  $(".bf-r-servico").textContent = s ? SERVICOS[s].rotulo : "A definir na conversa";
+  $(".bf-r-servico").textContent = s ? P.servicos[s].rotulo : "A definir na conversa";
   if (enviados || falharam) {
     $(".bf-r-arq-l").hidden = false;
     $(".bf-r-arquivos").textContent = falharam ? `${enviados} recebido(s). ${falharam} não subiu: mande pelo WhatsApp.` : `${enviados} recebido(s)`;
