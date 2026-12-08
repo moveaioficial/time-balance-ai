@@ -589,6 +589,16 @@ body { font-size: 17px; }
 .janela-titulo { font: 600 clamp(24px, 3vw, 28px)/1.1 var(--display); letter-spacing: -0.03em; padding-right: 40px; }
 .janela-sub { color: var(--muted); font-size: 15px; margin-top: 10px; }
 .form { display: grid; gap: 14px; margin-top: 22px; }
+.opcoes { border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.opcoes legend { width: 100%; margin-bottom: 8px; font-size: 14px; font-weight: 500; }
+.opcoes legend small { color: var(--muted); font-weight: 400; }
+.opcao { position: relative; cursor: pointer; }
+.opcao input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.opcao span { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); font-size: 14px; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.opcao span::before { content: "+"; font-weight: 600; color: var(--cyan); transition: transform 0.25s; }
+.opcao input:checked + span { background: var(--cyan); border-color: var(--cyan); color: var(--roxo-fundo); }
+.opcao input:checked + span::before { content: "✓"; color: var(--roxo-fundo); }
+.opcao input:focus-visible + span { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .form-isca { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .campo { display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
 .campo small { color: var(--muted); font-weight: 400; }
@@ -599,6 +609,8 @@ body { font-size: 17px; }
 .campo [aria-invalid] { border-color: #ff8a8a; }
 .campo-erro { font-style: normal; font-size: 13px; color: #ff9d9d; }
 .campo-erro:empty { display: none; }
+.campo-conta { justify-self: end; font-style: normal; font-size: 12px; font-weight: 400; color: var(--dim); }
+.campo-conta.perto { color: #ffc65c; }
 .aceite { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--muted); line-height: 1.45; }
 .aceite input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: #00c3d0; }
 .aceite a, .form-erro a { color: #d4b6ff; text-decoration: underline; text-underline-offset: 3px; }

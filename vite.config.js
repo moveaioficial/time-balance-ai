@@ -7,6 +7,7 @@ const ASSINATURA = "MV-2889AAD7";
 
 // O CSS vai direto no HTML: sem esse pedido extra, a página pinta antes
 // (PageSpeed: "solicitações que bloquearam a renderização").
+const embutidos = new Set();
 const cssNoHtml = () => ({
   name: "css-no-html",
   apply: "build",
@@ -17,14 +18,13 @@ const cssNoHtml = () => ({
       for (const [nome, item] of Object.entries(ctx.bundle || {})) {
         if (!nome.endsWith(".css") || item.type !== "asset") continue;
         const tag = new RegExp(`<link[^>]*href="/${nome.replace(/[.]/g, "\.")}"[^>]*>`);
-        if (tag.test(html)) {
-          html = html.replace(tag, () => `<style>${item.source}</style>`);
-          delete ctx.bundle[nome];
-        }
+        // o mesmo CSS pode servir a mais de uma página: só sai do pacote no fim
+        if (tag.test(html)) { html = html.replace(tag, () => `<style>${item.source}</style>`); embutidos.add(nome); }
       }
       return html;
     },
   },
+  generateBundle: { order: "post", handler(_, bundle) { embutidos.forEach((n) => delete bundle[n]); } },
 });
 
 // A seção de preços sai pronta no HTML (antes só aparecia depois do JavaScript,
@@ -62,5 +62,7 @@ export default defineConfig({
     sourcemap: false, // nunca publicar o mapa do código-fonte
     minify: true, // código publicado minificado (Vite 8: Oxc)
     cssMinify: true,
+    // duas páginas: a home e a da análise gratuita (link da bio do Instagram)
+    rollupOptions: { input: { main: "index.html", analise: "analise-gratuita/index.html" } },
   },
 });

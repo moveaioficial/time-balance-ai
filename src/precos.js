@@ -76,12 +76,12 @@ export function htmlPrecos() {
       </div>
       <form class="pr-form" novalidate>
         <p class="pr-form-cabeca">Conta pra gente <b>em 30 segundos</b></p>
-        <label class="pr-campo"><input name="nome" autocomplete="name" placeholder=" " required><span>Seu nome</span></label>
-        <label class="pr-campo"><input name="whats" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " required><span>WhatsApp</span></label>
-        <label class="pr-campo"><input name="empresa" autocomplete="organization" placeholder=" " required><span>Empresa</span></label>
-        <label class="pr-campo"><input name="cidade" autocomplete="address-level2" placeholder=" " required><span>Cidade</span></label>
+        <label class="pr-campo"><input name="nome" maxlength="120" autocomplete="name" placeholder=" " required><span>Seu nome</span></label>
+        <label class="pr-campo"><input name="whats" maxlength="20" type="tel" autocomplete="tel" inputmode="tel" placeholder=" " required><span>WhatsApp</span></label>
+        <label class="pr-campo"><input name="empresa" maxlength="160" autocomplete="organization" placeholder=" " required><span>Empresa</span></label>
+        <label class="pr-campo"><input name="cidade" maxlength="80" autocomplete="address-level2" placeholder=" " required><span>Cidade</span></label>
         <p class="pr-erro" role="alert" hidden>Preencha os quatro campos.</p>
-        <button class="btn" type="submit">Quero minha análise gratuita <span class="seta">→</span></button>
+        <button class="btn" type="submit">Me mostra por onde começar <span class="seta">→</span></button>
         <p class="pr-form-nota">Você confirma o envio no WhatsApp e a gente responde em até 24 horas úteis. Seus dados servem só para esta análise (<a href="/politica-de-privacidade">política de privacidade</a>).</p>
       </form>
     </div>`;

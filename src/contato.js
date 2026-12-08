@@ -98,6 +98,18 @@ export function abrirFormulario() {
   aoAbrir();
   setTimeout(() => caixa.querySelector("input:not([tabindex='-1'])")?.focus({ preventScroll: true }), 60);
 }
+// formulário já aberto na página: depois do envio, a agenda abre na janela
+export function formularioNaPagina(alvo) { telaFormulario(alvo); }
+function abrirAgenda(lead, isca) {
+  if (!janela) montarJanela();
+  clearTimeout(timerFecha);
+  voltaFoco = document.activeElement;
+  telaAgenda(lead, isca);
+  janela.hidden = false;
+  document.documentElement.classList.add("janela-aberta");
+  requestAnimationFrame(() => janela.classList.add("on"));
+  aoAbrir();
+}
 function fechar() {
   if (!janela || janela.hidden) return;
   clearTimeout(timerFecha);
@@ -109,46 +121,57 @@ function fechar() {
 }
 const corpo = () => janela.querySelector(".janela-corpo");
 
-function telaFormulario() {
-  caixa.classList.remove("larga");
-  corpo().innerHTML = `<h2 class="janela-titulo" id="janela-titulo">Peça sua análise gratuita</h2>
-    <p class="janela-sub">Conte rapidinho sobre a sua empresa. Depois você já escolhe um horário para conversar com a gente. A gente responde em até 24 horas úteis.</p>
+// alvo: um elemento da página (formulário aberto, sem janela). Sem alvo, desenha dentro da janela.
+function telaFormulario(alvo) {
+  if (!alvo) caixa.classList.remove("larga");
+  const el = alvo || corpo();
+  const depois = (lead, isca) => (alvo ? abrirAgenda(lead, isca) : telaAgenda(lead, isca));
+  el.innerHTML = `${alvo ? "" : `<h2 class="janela-titulo" id="janela-titulo">Peça sua análise gratuita</h2>
+    <p class="janela-sub">Conte rapidinho sobre a sua empresa. Depois você já escolhe um horário para conversar com a gente. A gente responde em até 24 horas úteis.</p>`}
     <form class="form" novalidate>
       <input class="form-isca" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
       <label class="campo"><span>Nome</span><input name="nome" type="text" required maxlength="120" autocomplete="name" placeholder="Seu nome" /></label>
       <label class="campo"><span>Empresa <small>(opcional)</small></span><input name="empresa" type="text" maxlength="160" autocomplete="organization" placeholder="Nome da sua empresa" /></label>
       <label class="campo"><span>E-mail</span><input name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="seu@email.com" /><em class="campo-erro" data-erro="email"></em></label>
       <label class="campo"><span>WhatsApp</span><input name="whatsapp" type="tel" required autocomplete="tel" inputmode="tel" placeholder="(11) 99999-9999" /><em class="campo-erro" data-erro="whatsapp"></em></label>
-      <label class="campo"><span>O que você precisa?</span><textarea name="problema" required minlength="3" maxlength="2000" rows="3" placeholder="Ex.: quero um site novo, minha marca precisa de cara nova, meu Instagram não passa confiança..."></textarea></label>
+      <fieldset class="opcoes"><legend>O que você quer melhorar? <small>(marque quantos quiser)</small></legend>
+        ${["Site", "Instagram", "Google e Maps", "Marca e logo", "Aparecer nas IAs", "Ainda não sei"].map((o) => `<label class="opcao"><input type="checkbox" name="interesse" value="${o}" /><span>${o}</span></label>`).join("")}
+      </fieldset>
+      <label class="campo"><span>Quer contar mais? <small>(opcional se marcou acima)</small></span><textarea name="problema" maxlength="1000" rows="3" placeholder="Ex.: meu Instagram não passa confiança, quase ninguém me acha no Google..."></textarea><em class="campo-conta" aria-live="polite">0 / 1000</em></label>
       <label class="aceite"><input name="aceite" type="checkbox" required /><span>Li e concordo com a <a href="/politica-de-privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>. Usamos os seus dados só para responder ao seu pedido e preparar a sua proposta.</span></label>
       <p class="form-erro" role="alert" hidden></p>
       <button type="submit" class="btn form-enviar">Enviar mensagem</button>
     </form>`;
-  const form = corpo().querySelector("form"), erro = form.querySelector(".form-erro");
+  const form = el.querySelector("form"), erro = form.querySelector(".form-erro");
   const w = form.whatsapp, em = form.email;
   const marca = (campo, msg) => { const el = form.querySelector(`[data-erro="${campo}"]`); el.textContent = msg || ""; form[campo].toggleAttribute("aria-invalid", !!msg); };
   w.addEventListener("input", () => { w.value = formataWhats(w.value); marca("whatsapp"); });
   em.addEventListener("input", () => marca("email"));
+  const contaEl = form.querySelector(".campo-conta");
+  form.problema.addEventListener("input", () => { const n = form.problema.value.length; contaEl.textContent = `${n} / 1000`; contaEl.classList.toggle("perto", n > 900); });
   form.aceite.addEventListener("change", () => { if (form.aceite.checked) erro.hidden = true; });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const nome = form.nome.value.trim(), problema = form.problema.value.trim();
     let ruim = false;
-    if (!nome) { form.nome.focus(); erro.textContent = "Informe o seu nome."; erro.hidden = false; return; }
-    if (!emailOk(em.value.trim())) { marca("email", "Informe um e-mail válido (ex: nome@dominio.com)"); ruim = true; }
-    if (!whatsOk(w.value)) { marca("whatsapp", "Número inválido. Use DDD + número (10 ou 11 dígitos)"); ruim = true; }
+    if (!nome) { form.nome.focus(); erro.textContent = "Como podemos te chamar?"; erro.hidden = false; return; }
+    if (!emailOk(em.value.trim())) { marca("email", "Esse e-mail não parece certo. Confira, por exemplo: nome@dominio.com."); ruim = true; }
+    if (!whatsOk(w.value)) { marca("whatsapp", "Esse número não parece certo. Use o DDD mais o número."); ruim = true; }
     if (ruim) { (form.querySelector("[aria-invalid]") || form.nome).focus(); return; }
-    if (problema.length < 3) { form.problema.focus(); erro.textContent = "Conte em poucas palavras o que você precisa."; erro.hidden = false; return; }
-    if (!form.aceite.checked) { erro.textContent = "Para enviar, marque que leu e concorda com a Política de Privacidade."; erro.hidden = false; return; }
-    const lead = { nome, empresa: form.empresa.value.trim() || undefined, email: em.value.trim().toLowerCase(), whatsapp: w.value, descricao: problema };
+    const interesses = [...form.querySelectorAll('[name="interesse"]:checked')].map((c) => c.value);
+    if (!interesses.length && problema.length < 3) { form.querySelector('[name="interesse"]').focus(); erro.textContent = "Marque uma opção ou conte em poucas palavras o que você precisa."; erro.hidden = false; return; }
+    const descricao = [interesses.length ? `Quer melhorar: ${interesses.join(", ")}.` : "", problema].filter(Boolean).join(" ");
+    if (!form.aceite.checked) { erro.textContent = "Para enviar, marque que você leu a Política de Privacidade."; erro.hidden = false; return; }
+    const lead = { nome, empresa: form.empresa.value.trim() || undefined, email: em.value.trim().toLowerCase(), whatsapp: w.value, descricao };
     // campo isca preenchido = robô: finge sucesso e não grava nada
-    if (form.website.value) { telaAgenda(lead, true); return; }
+    if (form.website.value) { depois(lead, true); return; }
     const bt = form.querySelector(".form-enviar");
     bt.disabled = true; bt.textContent = "Enviando..."; erro.hidden = true;
     try {
-      await gravar({ nome, empresa: lead.empresa || null, email: lead.email, whatsapp: lead.whatsapp, descricao: problema });
+      await gravar({ nome, empresa: lead.empresa || null, email: lead.email, whatsapp: lead.whatsapp, descricao });
       conta("/obrigado");
-      telaAgenda(lead);
+      if (alvo) { form.reset(); bt.disabled = false; bt.textContent = "Enviar mensagem"; }
+      depois(lead);
     } catch {
       erro.innerHTML = `Não deu para enviar. Tente de novo ou chame a gente no <a href="${WHATSAPP_URL}" target="_blank" rel="noopener noreferrer">WhatsApp</a>.`;
       erro.hidden = false; bt.disabled = false; bt.textContent = "Enviar mensagem";
@@ -166,8 +189,8 @@ const ERROS = {
 function telaAgenda(lead, isca = false) {
   caixa.classList.add("larga");
   let dias = [], dia = null, slot = null, aviso = "";
-  const topo = `<p class="agenda-ok">✓ Recebemos seus dados, ${esc(lead.nome.split(" ")[0])}!</p>
-    <h2 class="janela-titulo" id="janela-titulo">Quer adiantar? Agende 30 min com a gente</h2>
+  const topo = `<p class="agenda-ok">Recebemos o seu pedido, ${esc(lead.nome.split(" ")[0])}.</p>
+    <h2 class="janela-titulo" id="janela-titulo">Quer conversar já? Escolha um horário de 30 minutos</h2>
     <p class="janela-sub">Escolha um horário (horário de Brasília). O convite com o link do Google Meet chega no seu e-mail.</p>`;
   const indisponivel = () => {
     corpo().innerHTML = `${topo}<div class="agenda-caixa"><p>Não conseguimos carregar a agenda agora. A gente vai entrar em contato com você. Se preferir, chame a gente no WhatsApp.</p>
@@ -217,7 +240,7 @@ function telaAgenda(lead, isca = false) {
     const ev = { title: "Reunião com a Move AI", description: ["Conversa de 30 minutos com a equipe da Move AI.", b.meetLink ? `Google Meet: ${b.meetLink}` : "", "Dúvidas: https://wa.me/5511966235414"].filter(Boolean).join("\n"), location: b.meetLink || "Google Meet (link no convite por e-mail)", start: new Date(b.inicio), end: new Date(b.fim) };
     const l = linksAgenda(ev);
     let resta = FECHA_EM, pausa = false;
-    corpo().innerHTML = `<div class="agenda-feito"><h2 class="janela-titulo" id="janela-titulo">Reunião marcada!</h2>
+    corpo().innerHTML = `<div class="agenda-feito"><h2 class="janela-titulo" id="janela-titulo">Conversa marcada.</h2>
       <p class="agenda-quando">${longo(b.inicio)}</p><p class="janela-sub">30 minutos · horário de Brasília</p>
       ${b.meetLink ? `<a class="btn" href="${esc(b.meetLink)}" target="_blank" rel="noopener noreferrer">Link do Google Meet</a>` : ""}
       <p class="janela-sub">Enviamos o convite para <strong>${esc(lead.email)}</strong>. Se preferir, adicione na sua agenda:</p>
