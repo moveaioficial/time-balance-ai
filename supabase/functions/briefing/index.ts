@@ -1,7 +1,7 @@
 // Edge Function "briefing": recebe o briefing de moveai.tech/briefing, grava em public.briefings,
 // libera o envio dos anexos para o bucket privado "briefings" e avisa a Move por e-mail (Resend).
 //
-// POST { action: "enviar", dados: { empresa, whatsapp, servico, respostas }, arquivos: [{ nome, tipo, tamanho }], ms, website }
+// POST { action: "enviar", dados: { empresa, whatsapp, servicos: [], respostas }, servicos_link: [], arquivos: [{ nome, tipo, tamanho }], ms, website }
 //   -> { protocolo, chave, uploads: [{ nome, path, token }] }
 // POST { action: "concluir", chave }   (depois dos uploads, ou logo após "enviar" se não houver arquivos)
 //   -> { ok: true }
@@ -36,7 +36,9 @@ const BUCKET = "briefings";
 import P from "./perguntas.json" with { type: "json" };
 type Q = { id: string; tipo: string; rotulo: string; opcoes?: string[][]; max?: number; mostraSe?: { id: string; valores: string[] } };
 const SERVICOS: Record<string, { rotulo: string }> = P.servicos;
-const perguntasDe = (servico: string | null): Q[] => [...P.empresa, ...(servico ? P.porServico[servico as keyof typeof P.porServico].perguntas : P.geral.perguntas), ...P.final] as Q[];
+const perguntasDe = (lista: string[]): Q[] => [...P.empresa, ...(lista.length ? lista.flatMap((s) => P.porServico[s as keyof typeof P.porServico].perguntas) : P.geral.perguntas), ...P.final] as Q[];
+// aceita lista, texto "marca,site" ou um só serviço; devolve só serviços válidos, sem repetir
+const listaServicos = (v: unknown): string[] => [...new Set((Array.isArray(v) ? v : typeof v === "string" ? v.split(",") : []).map((x) => limpa(x, 10)).filter((x) => SERVICOS[x]))];
 // todas as perguntas, para o e-mail achar o rótulo de qualquer resposta
 const TODAS: Record<string, Q> = Object.fromEntries([...P.empresa, ...P.geral.perguntas, ...P.final, ...Object.values(P.porServico).flatMap((s) => s.perguntas)].map((q) => [q.id, q as Q]));
 
@@ -64,7 +66,7 @@ function nomeArquivo(n: string) {
 
 // Valida e normaliza as respostas: só perguntas do serviço, só opções da lista, textos com tamanho máximo,
 // e só perguntas cuja condição (mostraSe) foi atendida.
-function normaliza(d: Record<string, unknown>, servico: string | null) {
+function normaliza(d: Record<string, unknown>, servico: string[]) {
   const r: Record<string, unknown> = {};
   const lista = perguntasDe(servico);
   for (const q of lista) {
@@ -97,7 +99,7 @@ async function avisar(b: Record<string, any>) {
   const linhas: [string, string][] = [
     ["Empresa", b.empresa],
     ["WhatsApp", b.whatsapp.replace(/^(\d{2})(\d{4,5})(\d{4})$/, "($1) $2-$3")],
-    ["Serviço", b.servico ? `${SERVICOS[b.servico]?.rotulo ?? b.servico} (${b.servico_origem === "link" ? "veio no link" : "escolhido pelo cliente"})` : "Não informado"],
+    ["Serviços", b.servicos?.length ? `${b.servicos.map((x: string) => SERVICOS[x]?.rotulo ?? x).join(", ")} (${b.servico_origem === "link" ? "veio no link" : "escolhido pelo cliente"})` : "Ainda não sabe"],
     ...Object.entries(b.respostas as Record<string, unknown>).map(([k, v]) => [TODAS[k]?.rotulo ?? k, valorLegivel(k, v)] as [string, string]),
   ];
   const wa = `https://wa.me/55${b.whatsapp}`;
@@ -153,10 +155,11 @@ async function enviar(body: Record<string, any>, req: Request, origin: string | 
   if (!/^[1-9]{2}9?\d{8}$/.test(whatsapp)) erros.whatsapp = "invalido";
   if (Object.keys(erros).length) return json({ error: "dados_invalidos", campos: erros }, 400, origin);
 
-  const servicoLink = limpa(body.servico_link, 10);
-  const servicoEsc = limpa(d.servico, 10);
-  const servico = SERVICOS[servicoLink] ? servicoLink : SERVICOS[servicoEsc] ? servicoEsc : null;
-  const servico_origem = SERVICOS[servicoLink] ? "link" : servico ? "escolha" : "nenhum";
+  const doLink = listaServicos(body.servicos_link ?? body.servico_link);
+  const escolhidos = listaServicos(d.servicos ?? d.servico);
+  const servicos = doLink.length ? doLink : escolhidos;
+  const servico = servicos[0] ?? null;
+  const servico_origem = doLink.length ? "link" : servicos.length ? "escolha" : "nenhum";
 
   const arquivos = Array.isArray(body.arquivos) ? body.arquivos.slice(0, MAX_ARQUIVOS + 1) : [];
   if (arquivos.length > MAX_ARQUIVOS) return json({ error: "arquivos_demais" }, 400, origin);
@@ -172,9 +175,9 @@ async function enviar(body: Record<string, any>, req: Request, origin: string | 
   ]);
   if ((porIp ?? 0) >= LIMITE_POR_IP_HORA || (geral ?? 0) >= LIMITE_GERAL_DIA) return json({ error: "limite" }, 429, origin);
 
-  const respostas = normaliza((d.respostas && typeof d.respostas === "object" ? d.respostas : d) as Record<string, unknown>, servico);
+  const respostas = normaliza((d.respostas && typeof d.respostas === "object" ? d.respostas : d) as Record<string, unknown>, servicos);
   const { data: novo, error } = await db.from("briefings")
-    .insert({ protocolo: protocolo(), servico, servico_origem, empresa, whatsapp, respostas, ip_hash, versao_formulario: P.versao })
+    .insert({ protocolo: protocolo(), servico, servicos, servico_origem, empresa, whatsapp, respostas, ip_hash, versao_formulario: P.versao })
     .select("id, protocolo").single();
   if (error || !novo) { console.error("briefing: insert", error); return json({ error: "erro_interno" }, 500, origin); }
 

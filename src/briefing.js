@@ -49,29 +49,41 @@ desenha("empresa", P.empresa);
 desenha("final", P.final);
 
 /* ---------- serviço: pelo link ou escolhido ---------- */
-const doLink = new URLSearchParams(location.search).get("servico")?.toLowerCase();
-const servicoLink = P.servicos[doLink] ? doLink : null;
-if (servicoLink) {
+// o link pode trazer um ou mais serviços: ?servico=marca ou ?servico=marca,site
+const servicosLink = [...new Set((new URLSearchParams(location.search).get("servico") || "").toLowerCase().split(/[,+ ]/).filter((v) => P.servicos[v]))];
+const nomesServicos = (lista) => { const n = lista.map((v) => P.servicos[v].curto); return n.length > 1 ? `${n.slice(0, -1).join(", ")} e ${n.at(-1)}` : n[0] || ""; };
+if (servicosLink.length) {
   $("#bf-servico").remove();
   $('.bf-passos [data-passo="servico"]').remove();
   etapas = $$(".bf-etapa", form);
   $$(".bf-passos i").forEach((i, n) => (i.textContent = n + 1));
   $(".bf-total").textContent = etapas.length;
   const selo = $("#bf-selo");
-  $("b", selo).textContent = `Briefing de ${P.servicos[servicoLink].curto}`;
+  $("b", selo).textContent = `Briefing de ${nomesServicos(servicosLink)}`;
   selo.hidden = false;
 } else {
-  $(".bf-servicos", form).innerHTML = [...Object.entries(P.servicos), ["", { rotulo: "Ainda não sei", descricao: "A gente ajuda a escolher" }]]
-    .map(([v, s]) => `<label class="bf-servico-card"><input type="radio" name="servico" value="${v}" /><span><b>${esc(s.rotulo)}</b><small>${esc(s.descricao)}</small></span></label>`).join("");
+  $(".bf-servicos", form).innerHTML = [...Object.entries(P.servicos), ["nenhum", { rotulo: "Ainda não sei", descricao: "A gente ajuda a escolher" }]]
+    .map(([v, s]) => `<label class="bf-servico-card"><input type="checkbox" name="servico" value="${v}" /><span><b>${esc(s.rotulo)}</b><small>${esc(s.descricao)}</small></span></label>`).join("");
 }
-const servicoAtual = () => servicoLink || form.querySelector('[name="servico"]:checked')?.value || "";
+// "Ainda não sei" não combina com os outros
+form.addEventListener("change", (e) => {
+  if (e.target.name !== "servico" || !e.target.checked) return;
+  $$('[name="servico"]:checked', form).forEach((c) => { if ((e.target.value === "nenhum") !== (c.value === "nenhum")) c.checked = false; });
+});
+const servicosAtuais = () => (servicosLink.length ? servicosLink : $$('[name="servico"]:checked', form).map((c) => c.value).filter((v) => P.servicos[v]));
 const blocoServico = (s) => (s ? P.porServico[s] : P.geral);
+const perguntasServicos = (lista) => (lista.length ? lista.flatMap((s) => P.porServico[s].perguntas) : P.geral.perguntas);
 let servicoDesenhado = null;
 function montaEtapaServico() {
-  const s = servicoAtual();
-  if (s === servicoDesenhado) return;
-  servicoDesenhado = s;
-  desenha("servico", blocoServico(s).perguntas);
+  const lista = servicosAtuais();
+  const chave = lista.join(",");
+  if (chave === servicoDesenhado) return;
+  servicoDesenhado = chave;
+  const caixa = $('[data-grupo="servico"]', form);
+  if (lista.length > 1) {
+    caixa.innerHTML = lista.map((s) => `<section class="bf-bloco"><h3 class="bf-bloco-titulo">${esc(P.servicos[s].rotulo)}</h3><div class="bf-perguntas" data-grupo="servico-${s}"></div></section>`).join("");
+    lista.forEach((s) => desenha(`servico-${s}`, P.porServico[s].perguntas));
+  } else desenha("servico", blocoServico(lista[0]).perguntas);
   // arquivos de um serviço que saiu da tela não vão junto
   for (let i = arquivos.length - 1; i >= 0; i--) if (!$(`[data-arquivos="${arquivos[i].origem}"]`, form)) arquivos.splice(i, 1);
   ligaArquivos();
@@ -165,9 +177,9 @@ function mostraErro(msg, html = false) {
   erroGeral.hidden = !msg;
 }
 const TITULOS = {
-  servico: () => ({ titulo: "Qual serviço te interessa?", sub: "Escolha um. As próximas perguntas mudam conforme o serviço." }),
+  servico: () => ({ titulo: "Qual serviço te interessa?", sub: "Pode marcar mais de um. As próximas perguntas mudam conforme a escolha." }),
   empresa: () => ({ titulo: "Sua empresa", sub: "O básico para a gente começar." }),
-  detalhes: () => blocoServico(servicoAtual()),
+  detalhes: () => { const l = servicosAtuais(); return l.length > 1 ? { titulo: "Sobre os serviços", sub: `Algumas perguntas sobre ${nomesServicos(l)}. Responda o que souber.` } : blocoServico(l[0]); },
   final: () => ({ titulo: "Prazo e contato", sub: "Último passo. Falta pouco." }),
 };
 const nomeEtapa = (n) => etapas[n].dataset.etapa;
@@ -194,7 +206,7 @@ function vaiPara(n, foco = true) {
 }
 function validaEtapa(n) {
   if (nomeEtapa(n) === "servico" && !form.querySelector('[name="servico"]:checked')) {
-    mostraErro("Escolha uma opção para continuar. Se ainda não sabe, toque em “Ainda não sei”.");
+    mostraErro("Escolha pelo menos uma opção para continuar. Se ainda não sabe, toque em “Ainda não sei”.");
     return false;
   }
   if (nomeEtapa(n) === "empresa" && form.empresa.value.trim().length < 2) {
@@ -212,17 +224,12 @@ form.addEventListener("keydown", (e) => {
   }
 });
 vaiPara(0, false);
-// escolher o serviço já leva para a próxima etapa
-form.addEventListener("change", (e) => {
-  if (e.target.name === "servico" && nomeEtapa(atual) === "servico") setTimeout(() => vaiPara(atual + 1), 220);
-});
 
 /* ---------- envio ---------- */
 // junta as respostas visíveis: pergunta escondida (condição não atendida) não vai
 function coleta() {
   const respostas = {};
-  const s = servicoAtual();
-  const lista = [...P.empresa, ...blocoServico(s).perguntas, ...P.final];
+  const lista = [...P.empresa, ...perguntasServicos(servicosAtuais()), ...P.final];
   for (const q of lista) {
     if (q.tipo === "arquivos") continue;
     const el = form.querySelector(`[name="${q.id}"]`);
@@ -231,7 +238,7 @@ function coleta() {
     else if (q.tipo === "multi" || q.tipo === "cores") { const v = $$(`[name="${q.id}"]:checked`, form).map((c) => c.value); if (v.length) respostas[q.id] = v; }
     else { const v = el.value.trim(); if (v) respostas[q.id] = v; }
   }
-  return { empresa: form.empresa.value.trim(), whatsapp: form.whatsapp.value.replace(/\D/g, ""), servico: servicoLink ? "" : s, respostas };
+  return { empresa: form.empresa.value.trim(), whatsapp: form.whatsapp.value.replace(/\D/g, ""), servicos: servicosLink.length ? [] : servicosAtuais(), respostas };
 }
 async function chama(corpo) {
   let r;
@@ -266,7 +273,7 @@ form.addEventListener("submit", async (e) => {
   try {
     if (!SB_URL || !SB_KEY) throw { code: "config" };
     const resp = await chama({
-      action: "enviar", versao: P.versao, dados, servico_link: servicoLink || "", ms: Date.now() - inicio, website: form.website.value,
+      action: "enviar", versao: P.versao, dados, servicos_link: servicosLink, ms: Date.now() - inicio, website: form.website.value,
       arquivos: arquivos.map(({ file, origem }) => ({ nome: `${origem}-${file.name}`, tipo: file.type, tamanho: file.size })),
     });
     let falharam = 0;
@@ -289,12 +296,12 @@ form.addEventListener("submit", async (e) => {
 
 /* ---------- confirmação ---------- */
 function feito(protocolo, dados, enviados, falharam) {
-  const s = servicoLink || dados.servico;
+  const s = servicosLink.length ? servicosLink : dados.servicos;
   const tel = formataWhats(dados.whatsapp);
   $(".bf-feito-texto").textContent = `Obrigado, ${dados.empresa}. A gente recebeu as suas respostas e vai falar com você no WhatsApp ${tel} em até 24 horas úteis.`;
   $(".bf-protocolo").textContent = protocolo;
   $(".bf-r-empresa").textContent = dados.empresa;
-  $(".bf-r-servico").textContent = s ? P.servicos[s].rotulo : "A definir na conversa";
+  $(".bf-r-servico").textContent = s.length ? s.map((v) => P.servicos[v].rotulo).join(", ") : "A definir na conversa";
   if (enviados || falharam) {
     $(".bf-r-arq-l").hidden = false;
     $(".bf-r-arquivos").textContent = falharam ? `${enviados} ${enviados === 1 ? "recebido" : "recebidos"}. ${falharam} não subiu: mande pelo WhatsApp.` : `${enviados} ${enviados === 1 ? "recebido" : "recebidos"}`;
@@ -306,3 +313,16 @@ function feito(protocolo, dados, enviados, falharam) {
   $(".bf-cartao").scrollTo({ top: 0, behavior: reduzido ? "auto" : "smooth" });
   caixa.focus({ preventScroll: true });
 }
+
+/* ---------- topo do site: menu do celular ---------- */
+const botaoMenu = $(".topo-menu"), menuMovel = $("#menu-movel");
+function menuAberto(abre) {
+  menuMovel.hidden = !abre;
+  botaoMenu.setAttribute("aria-expanded", String(abre));
+  botaoMenu.setAttribute("aria-label", abre ? "Fechar menu" : "Abrir menu");
+  document.documentElement.classList.toggle("menu-aberto", abre);
+}
+botaoMenu.addEventListener("click", () => menuAberto(menuMovel.hidden));
+menuMovel.addEventListener("click", (e) => { if (e.target.closest("a")) menuAberto(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menuMovel.hidden) { menuAberto(false); botaoMenu.focus(); } });
+document.addEventListener("click", (e) => { if (!menuMovel.hidden && !e.target.closest(".topo")) menuAberto(false); });

@@ -220,5 +220,12 @@
 #bf-servico .bf-servico-card b { font-size: 17px; }
 @media (max-width: 560px) {
   #bf-servico .bf-servicos { grid-template-columns: 1fr; gap: 10px; }
-  #bf-servico .bf-servico-card span { min-height: 0; padding: 15px 16px; }
+  #bf-servico .bf-servico-card span { min-height: 0; padding: 12px 16px; }
+  #bf-servico .bf-servicos { gap: 8px; }
 }
+
+/* ---------- v4: topo do site (fixo) e vários serviços ---------- */
+.bf-tela { padding-top: 76px; }
+@media (max-width: 560px) { .bf-tela { padding-top: 70px; } }
+.bf-bloco + .bf-bloco { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--line); }
+.bf-bloco-titulo { margin-bottom: 18px; font: 600 13px/1 var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); }

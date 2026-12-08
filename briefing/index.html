@@ -26,9 +26,33 @@
   <div class="atmos" aria-hidden="true"></div>
 
   <div class="bf-tela">
-  <header class="bf-topo">
-    <a href="/" class="bf-logo" aria-label="Move AI, página inicial"><img src="/logo-escuro.svg" alt="" width="104" height="32" /></a>
-    <a class="bf-ajuda" href="https://wa.me/5511966235414?text=Ol%C3%A1%21%20Estou%20preenchendo%20o%20briefing%20da%20Move%20AI%20e%20tenho%20uma%20d%C3%BAvida." target="_blank" rel="noopener noreferrer">Dúvida? Chame no WhatsApp</a>
+  <header class="topo compacto">
+    <div class="topo-barra">
+      <a href="/" class="topo-logo" aria-label="Move AI, página inicial">
+        <img class="logo-esc" src="/logo-escuro.svg" alt="" width="104" height="32" />
+        <img class="logo-cla" src="/logo-claro.svg" alt="" width="104" height="32" />
+      </a>
+      <nav class="topo-nav" aria-label="Seções">
+        <a href="/#busca">O problema</a>
+        <a href="/#metodo">Como movemos</a>
+        <a href="/#precos">Preços</a>
+        <a href="/#faq">Dúvidas</a>
+        <a href="/analise-gratuita">Análise gratuita</a>
+      </nav>
+      <button type="button" class="topo-menu" aria-expanded="false" aria-controls="menu-movel" aria-label="Abrir menu"><span></span><span></span><span></span></button>
+      <a href="https://wa.me/5511966235414?text=Ol%C3%A1%21%20Estou%20preenchendo%20o%20briefing%20da%20Move%20AI%20e%20tenho%20uma%20d%C3%BAvida." class="cta" target="_blank" rel="noopener noreferrer">
+        <span class="cta-ponto" aria-hidden="true"></span>
+        <span class="cta-longo">Dúvida? Chame no WhatsApp</span>
+        <span class="cta-curto">Dúvida?</span>
+        <span class="cta-seta" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+      </a>
+    </div>
+    <nav class="menu-movel" id="menu-movel" aria-label="Seções" hidden>
+      <a href="/#busca">O problema</a>
+      <a href="/#metodo">Como movemos</a>
+      <a href="/#precos">Preços</a>
+      <a href="/#faq">Dúvidas</a>
+    </nav>
   </header>
 
   <main id="conteudo" class="bf">
