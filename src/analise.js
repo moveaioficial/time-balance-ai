@@ -6,7 +6,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { inject as medirVisitas } from "@vercel/analytics";
 import { injectSpeedInsights } from "@vercel/speed-insights";
-import { iniciarContato, formularioNaPagina } from "./contato.js";
 
 document.documentElement.dataset.mv = __ASSINATURA__;
 medirVisitas();
@@ -26,8 +25,14 @@ if (!reduzido) {
   gsap.ticker.add((t) => lenis.raf(t * 1000));
   gsap.ticker.lagSmoothing(0);
 }
-iniciarContato({ aoAbrir: () => lenis?.stop(), aoFechar: () => lenis?.start() });
-formularioNaPagina($("#form-analise"));
+// formulário e botão do WhatsApp carregam depois da página (não pesam no carregamento)
+let contato = null;
+const carregarContato = () => contato ||= import("./contato.js").then((m) => {
+  m.iniciarContato({ aoAbrir: () => lenis?.stop(), aoFechar: () => lenis?.start() });
+  m.formularioNaPagina($("#form-analise"));
+});
+addEventListener("load", () => (window.requestIdleCallback || setTimeout)(carregarContato, { timeout: 2000 }));
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { carregarContato(); o.disconnect(); } }, { rootMargin: "800px" }).observe($("#form-analise"));
 
 /* ---------- faíscas saindo do presente ---------- */
 if (!reduzido) {

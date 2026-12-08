@@ -4,10 +4,10 @@
 
 /* ---------- abertura: leve, só CSS (sem canvas) ---------- */
 .an-hero { position: relative; min-height: 100svh; display: flex; align-items: center; padding: 130px var(--lado) 80px; overflow-x: clip; overflow-y: visible; isolation: isolate; }
-.an-foto { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask: linear-gradient(#000 calc(100% - 280px), transparent); mask: linear-gradient(#000 calc(100% - 280px), transparent); }
+.an-foto { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .an-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; animation: anFoto 2.2s var(--ease) both; }
-.an-foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #0a0710 0%, rgba(10, 7, 16, 0.85) 32%, rgba(10, 7, 16, 0.1) 62%, transparent); }
-@keyframes anFoto { from { opacity: 0; transform: scale(1.06); } }
+.an-foto::after { content: ""; position: absolute; inset: 0; -webkit-mask: linear-gradient(#000 calc(100% - 280px), transparent); mask: linear-gradient(#000 calc(100% - 280px), transparent); background: linear-gradient(90deg, #0a0710 0%, rgba(10, 7, 16, 0.85) 32%, rgba(10, 7, 16, 0.1) 62%, transparent); }
+@keyframes anFoto { from { opacity: 0; } }
 .an-hero-grade { width: 100%; display: grid; gap: 56px; }
 .an-hero-texto { max-width: 680px; }
 .an-h1 { margin-top: 24px; font: 600 clamp(36px, 4.3vw, 66px)/1.02 var(--display); letter-spacing: -0.045em; max-width: 17ch; }
@@ -121,9 +121,7 @@
 }
 @media (max-width: 900px) {
   .an-hero { min-height: 0; padding: 120px var(--lado) 70px; }
-  .an-hero { padding-top: 46vh; }
-  .an-foto img { height: 58vh; object-position: 50% 50%; }
-  .an-foto::after { background: linear-gradient(transparent 30%, #0a0710 58vh); }
+  .an-foto, .an-vida { display: none; }
   .an-fatos { grid-template-columns: 1fr 1fr; }
   .an-olhar { padding-block: 100px; }
   .an-como, .an-duvidas { padding-block: 100px; }
@@ -159,20 +157,18 @@
 /* ---------- vida no presente: brilho que respira, raios e faíscas subindo (só transform e opacity) ---------- */
 .an-foto img { animation: anFoto 2.2s var(--ease) both, anFlutua 7s ease-in-out 2.2s infinite; }
 @keyframes anFlutua { 50% { transform: translateY(-10px) scale(1.01); } }
-.an-vida { --x: 72.4%; --y: 55%; position: absolute; inset: 0 0 -70vh 0; -webkit-mask: linear-gradient(#000 calc(100% - 70vh), rgba(0,0,0,.28) calc(100% - 50vh), rgba(0,0,0,.08) calc(100% - 25vh), transparent); mask: linear-gradient(#000 calc(100% - 70vh), rgba(0,0,0,.28) calc(100% - 50vh), rgba(0,0,0,.08) calc(100% - 25vh), transparent); z-index: -1; pointer-events: none; overflow: hidden; }
-.an-vida > * { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; }
+.an-vida { --x: 72vw; --y: 55vh; position: absolute; inset: 0 0 -90vh 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.an-vida > * { position: absolute; left: 0; top: 0; translate: calc(var(--x) - 50%) calc(var(--y) - 50%); }
 /* a luz sai da abertura do presente para cima e se espalha pela tela; nada aparece abaixo da tampa da caixa */
-.an-brilho { width: 130vmax; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(170, 90, 255, 0.36), rgba(120, 50, 220, 0.15) 30%, rgba(90, 30, 180, 0.05) 55%, transparent 75%); will-change: transform, opacity; animation: anRespira 4.5s ease-in-out infinite; }
-.an-brilho-2 { width: 60vmax; background: radial-gradient(closest-side, rgba(225, 190, 255, 0.5), rgba(170, 90, 255, 0.18) 40%, transparent 72%); animation-duration: 3.2s; animation-delay: -1.5s; }
+.an-brilho { width: 32.5vmax; transform: scale(4); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(170, 90, 255, 0.36), rgba(120, 50, 220, 0.15) 30%, rgba(90, 30, 180, 0.05) 55%, transparent 75%); will-change: transform, rotate, scale, opacity; animation: anRespira 4.5s ease-in-out infinite; }
+.an-brilho-2 { width: 20vmax; transform: scale(3); background: radial-gradient(closest-side, rgba(225, 190, 255, 0.5), rgba(170, 90, 255, 0.18) 40%, transparent 72%); animation-duration: 3.2s; animation-delay: -1.5s; }
 @keyframes anRespira { 0%, 100% { opacity: 0.6; scale: 0.94; } 50% { opacity: 1; scale: 1.05; } }
-.an-raios { width: 240vmax; aspect-ratio: 1; background: repeating-conic-gradient(from 0deg, rgba(190, 130, 255, 0.13) 0 3deg, transparent 3deg 11deg); will-change: transform, opacity;
-  -webkit-mask: radial-gradient(closest-side, #000 10%, rgba(0,0,0,.55) 60%, transparent 96%); mask: radial-gradient(closest-side, #000 10%, rgba(0,0,0,.55) 60%, transparent 96%); animation: anOscila 14s ease-in-out infinite alternate, anRespira 6s ease-in-out infinite; }
+.an-raios { width: 60vmax; transform: scale(4); aspect-ratio: 1; background: url(/analise/raios.webp) center / 100% 100% no-repeat; will-change: transform, rotate, scale, opacity; animation: anOscila 14s ease-in-out infinite alternate, anRespira 6s ease-in-out infinite; }
 @keyframes anOscila { from { rotate: -6deg; } to { rotate: 6deg; } }
 .an-faiscas { width: 0; height: 0; }
-.an-faiscas i { position: absolute; left: 0; top: 0; width: var(--t); height: var(--t); border-radius: 50%; background: var(--c); box-shadow: 0 0 10px 2px var(--c); opacity: 0; animation: anSobe var(--d) ease-out var(--a) infinite; }
+.an-faiscas i { position: absolute; left: 0; top: 0; width: calc(var(--t) * 4); height: calc(var(--t) * 4); border-radius: 50%; background: radial-gradient(closest-side, var(--c) 25%, transparent); opacity: 0; animation: anSobe var(--d) ease-out var(--a) infinite; }
 @keyframes anSobe { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); } }
 @media (max-width: 900px) {
-  .an-vida { --x: 50%; --y: 31.4vh; }
 }
 @media (prefers-reduced-motion: reduce) { .an-vida { display: none; } .an-foto img { animation: none; } }
 
