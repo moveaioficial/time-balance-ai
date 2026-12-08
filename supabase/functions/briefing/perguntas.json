@@ -2,58 +2,644 @@
   "versao": 2,
   "_leia": "Perguntas do /briefing. O site monta o formulário com este arquivo e a Edge Function valida com uma cópia dele (supabase/functions/briefing/perguntas.json). Mudou aqui, copie para lá e publique a função. Tipos: texto, area, url, radio, multi, cores, arquivos.",
   "servicos": {
-    "marca": { "rotulo": "Identidade visual", "curto": "identidade visual", "descricao": "Logo, cores e o jeito da marca" },
-    "site": { "rotulo": "Site", "curto": "site", "descricao": "Um site para o cliente falar com você" },
-    "redes": { "rotulo": "Redes sociais e Google", "curto": "redes sociais e Google", "descricao": "Instagram, Perfil no Google e conteúdo" }
+    "marca": {
+      "rotulo": "Identidade visual",
+      "curto": "identidade visual",
+      "descricao": "Logo, cores e o jeito da marca"
+    },
+    "site": {
+      "rotulo": "Site",
+      "curto": "site",
+      "descricao": "Um site para o cliente falar com você"
+    },
+    "redes": {
+      "rotulo": "Redes sociais e Google",
+      "curto": "redes sociais e Google",
+      "descricao": "Instagram, Perfil no Google e conteúdo"
+    }
   },
   "empresa": [
-    { "id": "sobre", "tipo": "area", "rotulo": "Conte um pouco sobre o negócio", "ajuda": "O que vende, há quanto tempo existe, o que tem de diferente", "placeholder": "Ex.: padaria de bairro há 12 anos, famosa pelo pão de fermentação natural", "max": 800 },
-    { "id": "publico", "tipo": "texto", "rotulo": "Quem é o seu cliente?", "placeholder": "Ex.: famílias do bairro, empresas da região", "max": 300 }
+    {
+      "id": "sobre",
+      "tipo": "area",
+      "rotulo": "Conte um pouco sobre o negócio",
+      "ajuda": "O que vende, há quanto tempo existe, o que tem de diferente",
+      "placeholder": "Ex.: padaria de bairro há 12 anos, famosa pelo pão de fermentação natural",
+      "max": 800
+    },
+    {
+      "id": "publico",
+      "tipo": "texto",
+      "rotulo": "Quem é o seu cliente?",
+      "placeholder": "Ex.: famílias do bairro, empresas da região",
+      "max": 300
+    }
   ],
   "porServico": {
     "marca": {
       "titulo": "Sua identidade visual",
       "sub": "Para a marca nascer com a cara do seu negócio.",
       "perguntas": [
-        { "id": "marca_logo", "tipo": "radio", "rotulo": "Hoje você tem logo?", "opcoes": [["manter", "Tenho e quero manter"], ["renovar", "Tenho, mas quero renovar"], ["nao", "Não tenho"]] },
-        { "id": "marca_logo_arq", "tipo": "arquivos", "origem": "logo", "rotulo": "Mande a logo atual", "ajuda": "PNG, JPG, WEBP, SVG ou PDF", "mostraSe": { "id": "marca_logo", "valores": ["manter", "renovar"] } },
-        { "id": "marca_logo_gosta", "tipo": "area", "rotulo": "O que você gosta e o que não gosta nela?", "placeholder": "Ex.: gosto da cor, mas o desenho parece antigo", "max": 400, "mostraSe": { "id": "marca_logo", "valores": ["renovar"] } },
-        { "id": "marca_cores", "tipo": "cores", "rotulo": "Cores que combinam com o seu negócio", "ajuda": "Escolha até 3", "max": 3, "opcoes": [["preto", "Preto", "#111111"], ["branco", "Branco", "#f5f2ec"], ["cinza", "Cinza", "#8a8a8f"], ["azul", "Azul", "#2563eb"], ["verde", "Verde", "#16a34a"], ["vermelho", "Vermelho", "#dc2626"], ["laranja", "Laranja", "#f97316"], ["amarelo", "Amarelo", "#facc15"], ["roxo", "Roxo", "#7c3aed"], ["rosa", "Rosa", "#ec4899"], ["terroso", "Tons terrosos", "#9a6a43"], ["pastel", "Tons pastel", "#f4c7d9"], ["livre", "Deixo com vocês", ""]] },
-        { "id": "marca_cores_evitar", "tipo": "texto", "rotulo": "Alguma cor que não pode ter?", "placeholder": "Ex.: verde, é a cor do concorrente", "max": 200 },
-        { "id": "marca_estilo", "tipo": "multi", "rotulo": "Como você quer que a marca seja vista?", "ajuda": "Escolha até 3", "max": 3, "opcoes": [["moderna", "Moderna"], ["classica", "Clássica"], ["sofisticada", "Sofisticada"], ["acolhedora", "Acolhedora"], ["divertida", "Divertida"], ["ousada", "Ousada"], ["minimalista", "Minimalista"], ["artesanal", "Artesanal"], ["confiavel", "Confiável"], ["tecnologica", "Tecnológica"]] },
-        { "id": "marca_usos", "tipo": "multi", "rotulo": "Onde a marca vai aparecer?", "opcoes": [["instagram", "Instagram"], ["fachada", "Fachada ou placa"], ["embalagem", "Embalagem"], ["uniforme", "Uniforme"], ["cardapio", "Cardápio"], ["cartao", "Cartão de visita"], ["site", "Site"], ["veiculo", "Carro ou moto"]] },
-        { "id": "marca_nome", "tipo": "area", "rotulo": "O nome tem alguma história?", "placeholder": "Ex.: é o nome da minha avó, que começou o negócio", "max": 400 },
-        { "id": "marca_refs", "tipo": "area", "rotulo": "Marcas que você admira", "ajuda": "Links, um por linha. Podem ser de qualquer área", "placeholder": "instagram.com/marca1\ninstagram.com/marca2", "max": 600, "links": true },
-        { "id": "marca_refs_arq", "tipo": "arquivos", "origem": "referencia", "rotulo": "Ou mande imagens de referência" }
+        {
+          "id": "marca_logo",
+          "tipo": "radio",
+          "rotulo": "Hoje você tem logo?",
+          "opcoes": [
+            [
+              "manter",
+              "Tenho e quero manter"
+            ],
+            [
+              "renovar",
+              "Tenho, mas quero renovar"
+            ],
+            [
+              "nao",
+              "Não tenho"
+            ]
+          ]
+        },
+        {
+          "id": "marca_logo_arq",
+          "tipo": "arquivos",
+          "origem": "logo",
+          "rotulo": "Mande a logo atual",
+          "ajuda": "PNG, JPG, WEBP, SVG ou PDF",
+          "mostraSe": {
+            "id": "marca_logo",
+            "valores": [
+              "manter",
+              "renovar"
+            ]
+          }
+        },
+        {
+          "id": "marca_logo_gosta",
+          "tipo": "area",
+          "rotulo": "O que você gosta e o que não gosta nela?",
+          "placeholder": "Ex.: gosto da cor, mas o desenho parece antigo",
+          "max": 400,
+          "mostraSe": {
+            "id": "marca_logo",
+            "valores": [
+              "renovar"
+            ]
+          }
+        },
+        {
+          "id": "marca_imagem",
+          "tipo": "area",
+          "rotulo": "Que imagem você quer que a sua marca passe?",
+          "max": 400,
+          "placeholder": "Ex.: de doce caseiro, feito com carinho, mas com cara de loja séria"
+        },
+        {
+          "id": "marca_cores",
+          "tipo": "cores",
+          "rotulo": "Cores que combinam com o seu negócio",
+          "ajuda": "Escolha até 3",
+          "max": 3,
+          "opcoes": [
+            [
+              "preto",
+              "Preto",
+              "#111111"
+            ],
+            [
+              "branco",
+              "Branco",
+              "#f5f2ec"
+            ],
+            [
+              "cinza",
+              "Cinza",
+              "#8a8a8f"
+            ],
+            [
+              "azul",
+              "Azul",
+              "#2563eb"
+            ],
+            [
+              "verde",
+              "Verde",
+              "#16a34a"
+            ],
+            [
+              "vermelho",
+              "Vermelho",
+              "#dc2626"
+            ],
+            [
+              "laranja",
+              "Laranja",
+              "#f97316"
+            ],
+            [
+              "amarelo",
+              "Amarelo",
+              "#facc15"
+            ],
+            [
+              "roxo",
+              "Roxo",
+              "#7c3aed"
+            ],
+            [
+              "rosa",
+              "Rosa",
+              "#ec4899"
+            ],
+            [
+              "terroso",
+              "Tons terrosos",
+              "#9a6a43"
+            ],
+            [
+              "pastel",
+              "Tons pastel",
+              "#f4c7d9"
+            ],
+            [
+              "livre",
+              "Deixo com vocês",
+              ""
+            ]
+          ]
+        },
+        {
+          "id": "marca_cores_evitar",
+          "tipo": "texto",
+          "rotulo": "Alguma cor que não pode ter?",
+          "placeholder": "Ex.: verde, é a cor do concorrente",
+          "max": 200
+        },
+        {
+          "id": "marca_estilo",
+          "tipo": "multi",
+          "rotulo": "Como você quer que a marca seja vista?",
+          "ajuda": "Escolha até 3",
+          "max": 3,
+          "opcoes": [
+            [
+              "moderna",
+              "Moderna"
+            ],
+            [
+              "classica",
+              "Clássica"
+            ],
+            [
+              "sofisticada",
+              "Sofisticada"
+            ],
+            [
+              "acolhedora",
+              "Acolhedora"
+            ],
+            [
+              "divertida",
+              "Divertida"
+            ],
+            [
+              "ousada",
+              "Ousada"
+            ],
+            [
+              "minimalista",
+              "Minimalista"
+            ],
+            [
+              "artesanal",
+              "Artesanal"
+            ],
+            [
+              "confiavel",
+              "Confiável"
+            ],
+            [
+              "tecnologica",
+              "Tecnológica"
+            ]
+          ]
+        },
+        {
+          "id": "marca_usos",
+          "tipo": "multi",
+          "rotulo": "Onde a marca vai aparecer?",
+          "opcoes": [
+            [
+              "instagram",
+              "Instagram"
+            ],
+            [
+              "fachada",
+              "Fachada ou placa"
+            ],
+            [
+              "embalagem",
+              "Embalagem"
+            ],
+            [
+              "uniforme",
+              "Uniforme"
+            ],
+            [
+              "cardapio",
+              "Cardápio"
+            ],
+            [
+              "cartao",
+              "Cartão de visita"
+            ],
+            [
+              "site",
+              "Site"
+            ],
+            [
+              "veiculo",
+              "Carro ou moto"
+            ]
+          ]
+        },
+        {
+          "id": "marca_nome",
+          "tipo": "area",
+          "rotulo": "O nome tem alguma história?",
+          "placeholder": "Ex.: é o nome da minha avó, que começou o negócio",
+          "max": 400
+        },
+        {
+          "id": "marca_refs",
+          "tipo": "area",
+          "rotulo": "Marcas que você admira",
+          "ajuda": "Links, um por linha. Podem ser de qualquer área",
+          "placeholder": "instagram.com/marca1\ninstagram.com/marca2",
+          "max": 600,
+          "links": true
+        },
+        {
+          "id": "marca_refs_arq",
+          "tipo": "arquivos",
+          "origem": "referencia",
+          "rotulo": "Ou mande imagens de referência"
+        }
       ]
     },
     "site": {
       "titulo": "Seu site",
       "sub": "Para o site trabalhar a favor do seu negócio.",
       "perguntas": [
-        { "id": "site_tem", "tipo": "radio", "rotulo": "Você já tem site?", "opcoes": [["sim", "Tenho e quero refazer"], ["nao", "Ainda não tenho"]] },
-        { "id": "site_atual", "tipo": "url", "rotulo": "Qual é o endereço?", "placeholder": "www.suaempresa.com.br", "max": 300, "mostraSe": { "id": "site_tem", "valores": ["sim"] } },
-        { "id": "site_dominio", "tipo": "radio", "rotulo": "Já tem um domínio?", "ajuda": "O endereço, tipo suaempresa.com.br", "opcoes": [["sim", "Sim"], ["nao", "Não"], ["nao_sei", "Não sei"]], "mostraSe": { "id": "site_tem", "valores": ["nao"] } },
-        { "id": "site_dominio_qual", "tipo": "texto", "rotulo": "Qual?", "placeholder": "suaempresa.com.br", "max": 120, "mostraSe": { "id": "site_dominio", "valores": ["sim"] } },
-        { "id": "site_acao", "tipo": "radio", "rotulo": "O que o visitante mais precisa fazer no site?", "opcoes": [["whatsapp", "Chamar no WhatsApp"], ["agendar", "Agendar um horário"], ["orcamento", "Pedir orçamento"], ["vitrine", "Ver produtos ou cardápio"], ["comprar", "Comprar pelo site"]] },
-        { "id": "site_paginas", "tipo": "multi", "rotulo": "O que não pode faltar?", "opcoes": [["servicos", "Serviços ou produtos"], ["sobre", "Sobre a empresa"], ["galeria", "Fotos e trabalhos feitos"], ["depoimentos", "Depoimentos"], ["mapa", "Endereço e mapa"], ["faq", "Perguntas frequentes"], ["blog", "Blog"], ["catalogo", "Catálogo ou cardápio"]] },
-        { "id": "site_fotos", "tipo": "radio", "rotulo": "Você tem fotos do negócio?", "opcoes": [["profissionais", "Tenho fotos profissionais"], ["celular", "Tenho fotos de celular"], ["nao", "Não tenho"]] },
-        { "id": "site_textos", "tipo": "radio", "rotulo": "E os textos?", "opcoes": [["tenho", "Já tenho os textos"], ["ajuda", "Quero que a Move escreva"]] },
-        { "id": "site_refs", "tipo": "area", "rotulo": "Sites que você acha bonitos", "ajuda": "Links, um por linha", "placeholder": "www.exemplo.com.br", "max": 600, "links": true }
+        {
+          "id": "site_tem",
+          "tipo": "radio",
+          "rotulo": "Você já tem site?",
+          "opcoes": [
+            [
+              "sim",
+              "Tenho e quero refazer"
+            ],
+            [
+              "nao",
+              "Ainda não tenho"
+            ]
+          ]
+        },
+        {
+          "id": "site_atual",
+          "tipo": "url",
+          "rotulo": "Qual é o endereço?",
+          "placeholder": "www.suaempresa.com.br",
+          "max": 300,
+          "mostraSe": {
+            "id": "site_tem",
+            "valores": [
+              "sim"
+            ]
+          }
+        },
+        {
+          "id": "site_dominio",
+          "tipo": "radio",
+          "rotulo": "Já tem um domínio?",
+          "ajuda": "O endereço, tipo suaempresa.com.br",
+          "opcoes": [
+            [
+              "sim",
+              "Sim"
+            ],
+            [
+              "nao",
+              "Não"
+            ],
+            [
+              "nao_sei",
+              "Não sei"
+            ]
+          ],
+          "mostraSe": {
+            "id": "site_tem",
+            "valores": [
+              "nao"
+            ]
+          }
+        },
+        {
+          "id": "site_dominio_qual",
+          "tipo": "texto",
+          "rotulo": "Qual?",
+          "placeholder": "suaempresa.com.br",
+          "max": 120,
+          "mostraSe": {
+            "id": "site_dominio",
+            "valores": [
+              "sim"
+            ]
+          }
+        },
+        {
+          "id": "site_imagem",
+          "tipo": "area",
+          "rotulo": "Que imagem você quer que o seu site passe?",
+          "max": 400,
+          "placeholder": "Ex.: de clínica moderna e acolhedora, que passa confiança logo de cara"
+        },
+        {
+          "id": "site_acao",
+          "tipo": "radio",
+          "rotulo": "O que o visitante mais precisa fazer no site?",
+          "opcoes": [
+            [
+              "whatsapp",
+              "Chamar no WhatsApp"
+            ],
+            [
+              "agendar",
+              "Agendar um horário"
+            ],
+            [
+              "orcamento",
+              "Pedir orçamento"
+            ],
+            [
+              "vitrine",
+              "Ver produtos ou cardápio"
+            ],
+            [
+              "comprar",
+              "Comprar pelo site"
+            ]
+          ]
+        },
+        {
+          "id": "site_paginas",
+          "tipo": "multi",
+          "rotulo": "O que não pode faltar?",
+          "opcoes": [
+            [
+              "servicos",
+              "Serviços ou produtos"
+            ],
+            [
+              "sobre",
+              "Sobre a empresa"
+            ],
+            [
+              "galeria",
+              "Fotos e trabalhos feitos"
+            ],
+            [
+              "depoimentos",
+              "Depoimentos"
+            ],
+            [
+              "mapa",
+              "Endereço e mapa"
+            ],
+            [
+              "faq",
+              "Perguntas frequentes"
+            ],
+            [
+              "blog",
+              "Blog"
+            ],
+            [
+              "catalogo",
+              "Catálogo ou cardápio"
+            ]
+          ]
+        },
+        {
+          "id": "site_fotos",
+          "tipo": "radio",
+          "rotulo": "Você tem fotos do negócio?",
+          "opcoes": [
+            [
+              "profissionais",
+              "Tenho fotos profissionais"
+            ],
+            [
+              "celular",
+              "Tenho fotos de celular"
+            ],
+            [
+              "nao",
+              "Não tenho"
+            ]
+          ]
+        },
+        {
+          "id": "site_textos",
+          "tipo": "radio",
+          "rotulo": "E os textos?",
+          "opcoes": [
+            [
+              "tenho",
+              "Já tenho os textos"
+            ],
+            [
+              "ajuda",
+              "Quero que a Move escreva"
+            ]
+          ]
+        },
+        {
+          "id": "site_refs",
+          "tipo": "area",
+          "rotulo": "Sites que você acha bonitos",
+          "ajuda": "Links, um por linha",
+          "placeholder": "www.exemplo.com.br",
+          "max": 600,
+          "links": true
+        }
       ]
     },
     "redes": {
       "titulo": "Suas redes e o Google",
       "sub": "Para o seu conteúdo sair com constância e com a cara do seu negócio.",
       "perguntas": [
-        { "id": "redes_onde", "tipo": "multi", "rotulo": "Onde você quer aparecer?", "opcoes": [["instagram", "Instagram"], ["google", "Perfil da Empresa no Google"], ["facebook", "Facebook"], ["tiktok", "TikTok"], ["linkedin", "LinkedIn"]] },
-        { "id": "redes_instagram", "tipo": "texto", "rotulo": "Qual é o @ do Instagram?", "placeholder": "@suaempresa", "max": 80 },
-        { "id": "redes_google", "tipo": "radio", "rotulo": "A empresa já aparece no Google Maps?", "opcoes": [["sim", "Sim"], ["nao", "Não"], ["nao_sei", "Não sei"]] },
-        { "id": "redes_conteudo", "tipo": "multi", "rotulo": "Que tipo de conteúdo combina com você?", "opcoes": [["bastidores", "Bastidores e rotina"], ["dicas", "Dicas do seu ramo"], ["produtos", "Produtos e serviços"], ["clientes", "Clientes e depoimentos"], ["promocoes", "Promoções"], ["equipe", "Equipe"]] },
-        { "id": "redes_aparecer", "tipo": "radio", "rotulo": "Quem pode aparecer nos vídeos?", "opcoes": [["eu", "Eu topo aparecer"], ["equipe", "Alguém da equipe"], ["ninguem", "Prefiro que ninguém apareça"]] },
-        { "id": "redes_fotos", "tipo": "radio", "rotulo": "Com que frequência consegue mandar fotos e vídeos reais?", "opcoes": [["semana", "Toda semana"], ["quinzena", "A cada 15 dias"], ["mes", "Uma vez por mês"], ["raro", "Quase nunca"]] },
-        { "id": "redes_atende", "tipo": "radio", "rotulo": "Quem responde as mensagens hoje?", "opcoes": [["eu", "Eu mesmo(a)"], ["equipe", "Alguém da equipe"], ["ninguem", "Ninguém fixo"]] },
-        { "id": "redes_refs", "tipo": "area", "rotulo": "Perfis que você admira", "ajuda": "Links ou @, um por linha", "placeholder": "@perfil1\n@perfil2", "max": 600, "links": true }
+        {
+          "id": "redes_onde",
+          "tipo": "multi",
+          "rotulo": "Onde você quer aparecer?",
+          "opcoes": [
+            [
+              "instagram",
+              "Instagram"
+            ],
+            [
+              "google",
+              "Perfil da Empresa no Google"
+            ],
+            [
+              "facebook",
+              "Facebook"
+            ],
+            [
+              "tiktok",
+              "TikTok"
+            ],
+            [
+              "linkedin",
+              "LinkedIn"
+            ]
+          ]
+        },
+        {
+          "id": "redes_instagram",
+          "tipo": "texto",
+          "rotulo": "Qual é o @ do Instagram?",
+          "placeholder": "@suaempresa",
+          "max": 80
+        },
+        {
+          "id": "redes_google",
+          "tipo": "radio",
+          "rotulo": "A empresa já aparece no Google Maps?",
+          "opcoes": [
+            [
+              "sim",
+              "Sim"
+            ],
+            [
+              "nao",
+              "Não"
+            ],
+            [
+              "nao_sei",
+              "Não sei"
+            ]
+          ]
+        },
+        {
+          "id": "redes_conteudo",
+          "tipo": "multi",
+          "rotulo": "Que tipo de conteúdo combina com você?",
+          "opcoes": [
+            [
+              "bastidores",
+              "Bastidores e rotina"
+            ],
+            [
+              "dicas",
+              "Dicas do seu ramo"
+            ],
+            [
+              "produtos",
+              "Produtos e serviços"
+            ],
+            [
+              "clientes",
+              "Clientes e depoimentos"
+            ],
+            [
+              "promocoes",
+              "Promoções"
+            ],
+            [
+              "equipe",
+              "Equipe"
+            ]
+          ]
+        },
+        {
+          "id": "redes_imagem",
+          "tipo": "area",
+          "rotulo": "Como você quer que as pessoas vejam a sua empresa nas redes?",
+          "max": 400,
+          "placeholder": "Ex.: próxima, que mostra o dia a dia e responde rápido"
+        },
+        {
+          "id": "redes_aparecer",
+          "tipo": "radio",
+          "rotulo": "Quem pode aparecer nos vídeos?",
+          "opcoes": [
+            [
+              "eu",
+              "Eu topo aparecer"
+            ],
+            [
+              "equipe",
+              "Alguém da equipe"
+            ],
+            [
+              "ninguem",
+              "Prefiro que ninguém apareça"
+            ]
+          ]
+        },
+        {
+          "id": "redes_fotos",
+          "tipo": "radio",
+          "rotulo": "Com que frequência consegue mandar fotos e vídeos reais?",
+          "opcoes": [
+            [
+              "semana",
+              "Toda semana"
+            ],
+            [
+              "quinzena",
+              "A cada 15 dias"
+            ],
+            [
+              "mes",
+              "Uma vez por mês"
+            ],
+            [
+              "raro",
+              "Quase nunca"
+            ]
+          ]
+        },
+        {
+          "id": "redes_atende",
+          "tipo": "radio",
+          "rotulo": "Quem responde as mensagens hoje?",
+          "opcoes": [
+            [
+              "eu",
+              "Eu mesmo(a)"
+            ],
+            [
+              "equipe",
+              "Alguém da equipe"
+            ],
+            [
+              "ninguem",
+              "Ninguém fixo"
+            ]
+          ]
+        },
+        {
+          "id": "redes_refs",
+          "tipo": "area",
+          "rotulo": "Perfis que você admira",
+          "ajuda": "Links ou @, um por linha",
+          "placeholder": "@perfil1\n@perfil2",
+          "max": 600,
+          "links": true
+        }
       ]
     }
   },
@@ -61,13 +647,100 @@
     "titulo": "O que você precisa",
     "sub": "Sem serviço definido ainda? Tudo bem, isso ajuda a gente a sugerir.",
     "perguntas": [
-      { "id": "objetivo", "tipo": "radio", "rotulo": "Qual é o principal objetivo agora?", "opcoes": [["google", "Conseguir mais clientes pelo Google"], ["site", "Ter um site profissional que gere oportunidades"], ["marca", "Criar uma nova identidade visual"], ["redes", "Melhorar a presença nas redes sociais"], ["outro", "Outro"]] },
-      { "id": "objetivo_outro", "tipo": "texto", "rotulo": "Conta em poucas palavras", "max": 300, "mostraSe": { "id": "objetivo", "valores": ["outro"] } },
-      { "id": "geral_instagram", "tipo": "texto", "rotulo": "Instagram ou site da empresa, se tiver", "placeholder": "@suaempresa", "max": 200 }
+      {
+        "id": "objetivo",
+        "tipo": "radio",
+        "rotulo": "Qual é o principal objetivo agora?",
+        "opcoes": [
+          [
+            "google",
+            "Conseguir mais clientes pelo Google"
+          ],
+          [
+            "site",
+            "Ter um site profissional que gere oportunidades"
+          ],
+          [
+            "marca",
+            "Criar uma nova identidade visual"
+          ],
+          [
+            "redes",
+            "Melhorar a presença nas redes sociais"
+          ],
+          [
+            "outro",
+            "Outro"
+          ]
+        ]
+      },
+      {
+        "id": "objetivo_outro",
+        "tipo": "texto",
+        "rotulo": "Conta em poucas palavras",
+        "max": 300,
+        "mostraSe": {
+          "id": "objetivo",
+          "valores": [
+            "outro"
+          ]
+        }
+      },
+      {
+        "id": "geral_instagram",
+        "tipo": "texto",
+        "rotulo": "Instagram ou site da empresa, se tiver",
+        "placeholder": "@suaempresa",
+        "max": 200
+      }
     ]
   },
   "final": [
-    { "id": "tem", "tipo": "multi", "rotulo": "O que a empresa já tem hoje?", "opcoes": [["site", "Site"], ["instagram", "Instagram"], ["google", "Perfil da Empresa no Google"], ["logo", "Logo"]] },
-    { "id": "prazo", "tipo": "radio", "rotulo": "Quando você gostaria de começar?", "opcoes": [["ja", "O quanto antes"], ["mes", "Ainda este mês"], ["proximo", "No mês que vem"], ["sem_pressa", "Sem pressa"]] }
+    {
+      "id": "tem",
+      "tipo": "multi",
+      "rotulo": "O que a empresa já tem hoje?",
+      "opcoes": [
+        [
+          "site",
+          "Site"
+        ],
+        [
+          "instagram",
+          "Instagram"
+        ],
+        [
+          "google",
+          "Perfil da Empresa no Google"
+        ],
+        [
+          "logo",
+          "Logo"
+        ]
+      ]
+    },
+    {
+      "id": "prazo",
+      "tipo": "radio",
+      "rotulo": "Quando você gostaria de começar?",
+      "opcoes": [
+        [
+          "ja",
+          "O quanto antes"
+        ],
+        [
+          "mes",
+          "Ainda este mês"
+        ],
+        [
+          "proximo",
+          "No mês que vem"
+        ],
+        [
+          "sem_pressa",
+          "Sem pressa"
+        ]
+      ]
+    }
   ]
 }

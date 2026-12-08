@@ -16,7 +16,7 @@
 .bf-selo { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 22px; padding: 8px 15px 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.04); font-size: 13.5px; color: var(--muted); }
 .bf-selo span { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); }
 .bf-selo b { font-weight: 500; color: var(--fg); }
-.bf-h1 { font: 600 clamp(28px, 2.7vw, 42px)/1.06 var(--display); letter-spacing: -0.045em; }
+.bf-h1 { font: 600 clamp(24px, min(7.2vw, 2.7vw + 8px), 42px)/1.06 var(--display); letter-spacing: -0.045em; }
 .bf-h1 > span { display: block; white-space: nowrap; }
 .bf-h1 em { font-family: var(--serifa); font-style: italic; font-weight: 500; letter-spacing: -0.015em; color: var(--acento); }
 .bf-sub { margin-top: 20px; color: var(--muted); font-size: clamp(16px, 1.2vw, 18px); max-width: 44ch; }
@@ -177,4 +177,26 @@
 .pg-briefing .opcao input:checked + span { background: rgba(0, 195, 208, 0.14); color: var(--fg); border-color: var(--cyan); }
 .pg-briefing .opcao input:checked + span::before { color: var(--cyan); }
 .pg-briefing .bf-radio input:checked + span::before { content: ""; }
-@media (min-width: 900px) { .bf-intro { align-self: start; position: sticky; top: 120px; } }
+
+/* ---------- a página cabe na tela: só o cartão do formulário rola ---------- */
+.pg-briefing { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.bf { min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: center; padding-block: clamp(16px, 4vh, 48px) clamp(12px, 3vh, 28px); }
+.bf-intro { position: static; align-self: center; }
+.bf-cartao { --pad: clamp(22px, 3.2vw, 40px); padding: var(--pad) var(--pad) 0; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.18) transparent; }
+.bf-cartao > .bf-feito { padding-bottom: var(--pad); }
+.bf-acoes { position: sticky; bottom: 0; z-index: 2; margin: 28px calc(var(--pad) * -1) 0; padding: 16px var(--pad) max(var(--pad), env(safe-area-inset-bottom)); background: linear-gradient(rgba(13, 9, 24, 0), #0d0918 32%); }
+.bf-rodape { flex: none; }
+@media (max-width: 900px) {
+  .bf { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); align-items: stretch; gap: 14px; padding-top: 14px; }
+  .bf-intro { align-self: start; }
+  .bf-selo { margin-bottom: 10px; }
+  .bf-sub { margin-top: 8px; font-size: 14.5px; }
+  .bf-fatos { display: none; }
+  .bf-cartao { align-self: stretch; }
+  .bf-rodape { display: none; }
+}
+@media (max-width: 560px) {
+  .bf-cartao { --pad: 18px; padding-top: 20px; }
+  .bf-acoes { margin-inline: -18px; }
+}
+@media (max-height: 560px) { .pg-briefing { height: auto; overflow: visible; } .bf-cartao { max-height: none; overflow: visible; } }

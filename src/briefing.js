@@ -182,7 +182,7 @@ function vaiPara(n, foco = true) {
   const el = etapas[n];
   el.classList.remove("entra"); void el.offsetWidth; el.classList.add("entra");
   if (foco) {
-    $(".bf-cartao").scrollIntoView({ behavior: reduzido ? "auto" : "smooth", block: "start" });
+    $(".bf-cartao").scrollTo({ top: 0, behavior: reduzido ? "auto" : "smooth" });
     $(".bf-etapa-titulo").focus({ preventScroll: true });
   }
 }
@@ -288,6 +288,6 @@ function feito(protocolo, dados, enviados, falharam) {
   for (const el of [form, $(".bf-progresso"), $(".bf-etapa-n"), $(".bf-etapa-titulo"), $(".bf-etapa-sub")]) el.hidden = true;
   const caixa = $("#bf-feito");
   caixa.hidden = false;
-  $(".bf-cartao").scrollIntoView({ behavior: reduzido ? "auto" : "smooth", block: "start" });
+  $(".bf-cartao").scrollTo({ top: 0, behavior: reduzido ? "auto" : "smooth" });
   caixa.focus({ preventScroll: true });
 }
