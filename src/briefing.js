@@ -1,4 +1,4 @@
-// Página /briefing: formulário em 3 etapas que o cliente preenche depois de aceitar a proposta.
+// Página /briefing: formulário em 3 ou 4 etapas (o serviço vira etapa quando não vem no link) que o cliente preenche depois de aceitar a proposta.
 // As perguntas vêm de briefing.perguntas.json: a etapa 2 muda conforme o serviço (pelo link ?servico= ou escolhido).
 // Envia para a Edge Function "briefing" (Supabase), que grava, libera os anexos e avisa a Move por e-mail.
 import { inject as medirVisitas } from "@vercel/analytics";
@@ -18,7 +18,7 @@ const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const form = $("#bf-form");
 const erroGeral = $(".form-erro", form);
-const etapas = $$(".bf-etapa", form);
+let etapas = $$(".bf-etapa", form);
 const btVoltar = $(".bf-voltar"), btAvancar = $(".bf-avancar"), btEnviar = $(".bf-enviar");
 const inicio = Date.now();
 let atual = 0;
@@ -53,6 +53,10 @@ const doLink = new URLSearchParams(location.search).get("servico")?.toLowerCase(
 const servicoLink = P.servicos[doLink] ? doLink : null;
 if (servicoLink) {
   $("#bf-servico").remove();
+  $('.bf-passos [data-passo="servico"]').remove();
+  etapas = $$(".bf-etapa", form);
+  $$(".bf-passos i").forEach((i, n) => (i.textContent = n + 1));
+  $(".bf-total").textContent = etapas.length;
   const selo = $("#bf-selo");
   $("b", selo).textContent = `Briefing de ${P.servicos[servicoLink].curto}`;
   selo.hidden = false;
@@ -160,16 +164,18 @@ function mostraErro(msg, html = false) {
   erroGeral[html ? "innerHTML" : "textContent"] = msg;
   erroGeral.hidden = !msg;
 }
-const TITULOS = [
-  () => ({ titulo: "Sua empresa", sub: "O básico para a gente começar." }),
-  () => blocoServico(servicoAtual()),
-  () => ({ titulo: "Prazo e contato", sub: "Último passo. Falta pouco." }),
-];
+const TITULOS = {
+  servico: () => ({ titulo: "Qual serviço te interessa?", sub: "Escolha um. As próximas perguntas mudam conforme o serviço." }),
+  empresa: () => ({ titulo: "Sua empresa", sub: "O básico para a gente começar." }),
+  detalhes: () => blocoServico(servicoAtual()),
+  final: () => ({ titulo: "Prazo e contato", sub: "Último passo. Falta pouco." }),
+};
+const nomeEtapa = (n) => etapas[n].dataset.etapa;
 function vaiPara(n, foco = true) {
-  if (n === 1) montaEtapaServico();
+  if (nomeEtapa(n) === "detalhes") montaEtapaServico();
   atual = n;
   etapas.forEach((el, i) => (el.hidden = i !== n));
-  const e = TITULOS[n]();
+  const e = TITULOS[nomeEtapa(n)]();
   $(".bf-etapa-n b").textContent = n + 1;
   $(".bf-etapa-titulo").textContent = e.titulo;
   $(".bf-etapa-sub").textContent = e.sub;
@@ -187,7 +193,11 @@ function vaiPara(n, foco = true) {
   }
 }
 function validaEtapa(n) {
-  if (n === 0 && form.empresa.value.trim().length < 2) {
+  if (nomeEtapa(n) === "servico" && !form.querySelector('[name="servico"]:checked')) {
+    mostraErro("Escolha uma opção para continuar. Se ainda não sabe, toque em “Ainda não sei”.");
+    return false;
+  }
+  if (nomeEtapa(n) === "empresa" && form.empresa.value.trim().length < 2) {
     marca("empresa", "Qual é o nome da empresa? É só isso que precisamos nesta etapa.");
     form.empresa.focus();
     return false;
@@ -202,6 +212,10 @@ form.addEventListener("keydown", (e) => {
   }
 });
 vaiPara(0, false);
+// escolher o serviço já leva para a próxima etapa
+form.addEventListener("change", (e) => {
+  if (e.target.name === "servico" && nomeEtapa(atual) === "servico") setTimeout(() => vaiPara(atual + 1), 220);
+});
 
 /* ---------- envio ---------- */
 // junta as respostas visíveis: pergunta escondida (condição não atendida) não vai
@@ -242,7 +256,8 @@ const MSG = {
 
 form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!validaEtapa(0)) { vaiPara(0); marca("empresa", "Qual é o nome da empresa?"); form.empresa.focus(); return; }
+  const iEmp = etapas.findIndex((e) => e.dataset.etapa === "empresa");
+  if (!validaEtapa(iEmp)) { vaiPara(iEmp); marca("empresa", "Qual é o nome da empresa?"); form.empresa.focus(); return; }
   if (!whatsOk(form.whatsapp.value)) { marca("whatsapp", "Esse número não parece certo. Use o DDD mais o número, por exemplo (11) 98765-4321."); form.whatsapp.focus(); return; }
   const dados = coleta();
   btEnviar.disabled = true; btVoltar.disabled = true;

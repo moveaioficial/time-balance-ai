@@ -25,6 +25,7 @@
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
   <div class="atmos" aria-hidden="true"></div>
 
+  <div class="bf-tela">
   <header class="bf-topo">
     <a href="/" class="bf-logo" aria-label="Move AI, página inicial"><img src="/logo-escuro.svg" alt="" width="104" height="32" /></a>
     <a class="bf-ajuda" href="https://wa.me/5511966235414?text=Ol%C3%A1%21%20Estou%20preenchendo%20o%20briefing%20da%20Move%20AI%20e%20tenho%20uma%20d%C3%BAvida." target="_blank" rel="noopener noreferrer">Dúvida? Chame no WhatsApp</a>
@@ -46,37 +47,39 @@
       <noscript><p class="bf-noscript">Este formulário precisa de JavaScript. Se preferir, mande as informações pelo <a href="https://wa.me/5511966235414">WhatsApp da Move</a>.</p></noscript>
 
       <div class="bf-progresso" aria-hidden="true">
-        <ol class="bf-passos"><li class="ativo"><i>1</i><span>Empresa</span></li><li><i>2</i><span>Detalhes</span></li><li><i>3</i><span>Prazo e contato</span></li></ol>
+        <ol class="bf-passos"><li data-passo="servico"><i>1</i><span>Serviço</span></li><li data-passo="empresa"><i>2</i><span>Empresa</span></li><li data-passo="detalhes"><i>3</i><span>Detalhes</span></li><li data-passo="final"><i>4</i><span>Prazo e contato</span></li></ol>
         <div class="bf-barra"><i></i></div>
       </div>
-      <p class="bf-etapa-n" aria-live="polite">Etapa <b>1</b> de 3</p>
+      <p class="bf-etapa-n" aria-live="polite">Etapa <b>1</b> de <span class="bf-total">4</span></p>
       <h2 class="bf-etapa-titulo" id="bf-etapa-titulo" tabindex="-1">Sua empresa</h2>
       <p class="bf-etapa-sub">O básico para a gente começar.</p>
 
       <form class="bf-form" id="bf-form" novalidate>
         <input class="form-isca" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
-        <!-- ETAPA 1: empresa e serviço -->
-        <fieldset class="bf-etapa" data-etapa="0">
+        <!-- ETAPA 0: serviço (some quando o link já traz ?servico=) -->
+        <fieldset class="bf-etapa" data-etapa="servico" id="bf-servico">
+          <legend class="sr">Qual serviço te interessa?</legend>
+          <div class="bf-servicos"></div>
+        </fieldset>
+
+        <!-- ETAPA: empresa -->
+        <fieldset class="bf-etapa" data-etapa="empresa" hidden>
           <legend class="sr">Sua empresa</legend>
           <label class="campo"><span>Nome da empresa <b class="bf-obr">obrigatório</b></span>
             <input name="empresa" type="text" maxlength="160" autocomplete="organization" placeholder="Ex.: Padaria Pão Quente" required aria-describedby="erro-empresa" />
             <em class="campo-erro" id="erro-empresa" data-erro="empresa"></em></label>
           <div class="bf-perguntas" data-grupo="empresa"></div>
-          <fieldset class="opcoes bf-servico" id="bf-servico">
-            <legend>Qual serviço te interessa? <small>(opcional, muda as próximas perguntas)</small></legend>
-            <div class="bf-servicos"></div>
-          </fieldset>
         </fieldset>
 
         <!-- ETAPA 2: perguntas do serviço (montadas pelo briefing.perguntas.json) -->
-        <fieldset class="bf-etapa" data-etapa="1" hidden>
+        <fieldset class="bf-etapa" data-etapa="detalhes" hidden>
           <legend class="sr">Detalhes do serviço</legend>
           <div class="bf-perguntas" data-grupo="servico"></div>
         </fieldset>
 
         <!-- ETAPA 3: prazo e contato -->
-        <fieldset class="bf-etapa" data-etapa="2" hidden>
+        <fieldset class="bf-etapa" data-etapa="final" hidden>
           <legend class="sr">Prazo e contato</legend>
           <div class="bf-perguntas" data-grupo="final"></div>
           <label class="campo"><span>Melhor WhatsApp para falar com você <b class="bf-obr">obrigatório</b></span>
@@ -114,10 +117,44 @@
       </div>
     </section>
   </main>
+  </div>
 
-  <footer class="bf-rodape">
-    <p>© 2026 Move AI​​‌​‌​​​‌​​​‌​​‌‌​‌​‌​‌​‌‌​‌​‌‌‌</p>
-    <div><a href="/termos-de-uso">Termos de Uso</a><a href="/politica-de-privacidade">Política de Privacidade</a></div>
+  <footer class="rodape">
+    <div class="rodape-grade">
+      <div class="rodape-sobre">
+        <a href="/" aria-label="Move AI, início"><img src="/logo-escuro.svg" alt="Move AI" class="rodape-logo" width="117" height="36" loading="lazy" /></a>
+        <p class="rodape-desc">Estúdio digital que transforma a presença digital da sua empresa: site, marca, redes, Google e sistemas.</p>
+        <p class="rodape-email"><a href="mailto:moveaioficial@gmail.com?subject=Contato%20pelo%20site%20da%20Move%20AI">moveaioficial@gmail.com</a></p>
+        <div class="rodape-redes">
+          <a href="https://www.instagram.com/moveai.oficial" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a>
+          <a href="https://www.linkedin.com/company/moveaioficial/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a>
+          <a href="https://wa.me/5511966235414" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.4-1.6-1-2-2l1-1-1-2z"/></svg></a>
+          <a href="mailto:moveaioficial@gmail.com?subject=Contato%20pelo%20site%20da%20Move%20AI" aria-label="E-mail"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <p class="rodape-kicker">Navegue</p>
+        <ul class="rodape-lista">
+          <li><a href="/#busca">O problema</a></li>
+          <li><a href="/#metodo">Como movemos</a></li>
+          <li><a href="/#precos">Preços</a></li>
+          <li><a href="/#faq">Dúvidas</a></li>
+          <li><a href="/analise-gratuita">Análise gratuita</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="rodape-kicker">Fale com a gente</p>
+        <ul class="rodape-lista">
+          <li><a href="https://wa.me/5511966235414" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
+          <li><a href="mailto:moveaioficial@gmail.com?subject=Contato%20pelo%20site%20da%20Move%20AI">E-mail</a></li>
+          <li><a href="https://ig.me/m/moveai.oficial" target="_blank" rel="noopener noreferrer">Direct do Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="rodape-base">
+      <p>© 2026 Move AI​​‌​‌​​​‌​​​‌​​‌‌​‌​‌​‌​‌‌​‌​‌‌‌. Todos os direitos reservados.</p>
+      <div><a href="/termos-de-uso">Termos de Uso</a><a href="/politica-de-privacidade">Política de Privacidade</a></div>
+    </div>
   </footer>
 
   <script type="module" src="/src/briefing.js"></script>
