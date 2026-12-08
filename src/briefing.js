@@ -33,7 +33,7 @@ function pergunta(q) {
   if (q.tipo === "area")
     return `<label class="campo"${cond}><span>${esc(q.rotulo)}${ajuda(q)}</span><textarea id="${id}" name="${q.id}" rows="3" maxlength="${q.max}"${q.links ? ' autocapitalize="off"' : ""} placeholder="${esc(q.placeholder || "")}"></textarea></label>`;
   if (q.tipo === "arquivos")
-    return `<div class="bf-arquivos" data-arquivos="${q.origem}"${cond}><span class="bf-arq-rotulo">${esc(q.rotulo)} <small>(${esc(q.ajuda || "PNG, JPG, SVG ou PDF")}, até 10 MB)</small></span>
+    return `<div class="bf-arquivos" data-arquivos="${q.origem}"${cond}><span class="bf-arq-rotulo">${esc(q.rotulo)} <small>(${esc(q.ajuda || "PNG, JPG, WEBP, SVG ou PDF")}, até 10 MB cada, no máximo 5 no total)</small></span>
       <label class="bf-arq-botao"><input type="file" accept="${ARQ.aceita}" multiple /><span>Escolher arquivo</span></label><ul class="bf-arq-lista" aria-live="polite"></ul></div>`;
   const tipo = q.tipo === "radio" ? "radio" : "checkbox";
   const limite = q.max && tipo === "checkbox" ? ` data-max="${q.max}"` : "";
@@ -282,7 +282,7 @@ function feito(protocolo, dados, enviados, falharam) {
   $(".bf-r-servico").textContent = s ? P.servicos[s].rotulo : "A definir na conversa";
   if (enviados || falharam) {
     $(".bf-r-arq-l").hidden = false;
-    $(".bf-r-arquivos").textContent = falharam ? `${enviados} recebido(s). ${falharam} não subiu: mande pelo WhatsApp.` : `${enviados} recebido(s)`;
+    $(".bf-r-arquivos").textContent = falharam ? `${enviados} ${enviados === 1 ? "recebido" : "recebidos"}. ${falharam} não subiu: mande pelo WhatsApp.` : `${enviados} ${enviados === 1 ? "recebido" : "recebidos"}`;
   }
   $(".bf-wa").href = `https://wa.me/${WHATS_MOVE}?text=${encodeURIComponent(`Olá! Acabei de enviar o briefing da ${dados.empresa} (protocolo ${protocolo}).`)}`;
   for (const el of [form, $(".bf-progresso"), $(".bf-etapa-n"), $(".bf-etapa-titulo"), $(".bf-etapa-sub")]) el.hidden = true;

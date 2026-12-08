@@ -3,7 +3,7 @@
   "_leia": "Perguntas do /briefing. O site monta o formulário com este arquivo e a Edge Function valida com uma cópia dele (supabase/functions/briefing/perguntas.json). Mudou aqui, copie para lá e publique a função. Tipos: texto, area, url, radio, multi, cores, arquivos.",
   "servicos": {
     "marca": { "rotulo": "Identidade visual", "curto": "identidade visual", "descricao": "Logo, cores e o jeito da marca" },
-    "site": { "rotulo": "Site", "curto": "site", "descricao": "Um site que traz contato" },
+    "site": { "rotulo": "Site", "curto": "site", "descricao": "Um site para o cliente falar com você" },
     "redes": { "rotulo": "Redes sociais e Google", "curto": "redes sociais e Google", "descricao": "Instagram, Perfil no Google e conteúdo" }
   },
   "empresa": [
@@ -16,7 +16,7 @@
       "sub": "Para a marca nascer com a cara do seu negócio.",
       "perguntas": [
         { "id": "marca_logo", "tipo": "radio", "rotulo": "Hoje você tem logo?", "opcoes": [["manter", "Tenho e quero manter"], ["renovar", "Tenho, mas quero renovar"], ["nao", "Não tenho"]] },
-        { "id": "marca_logo_arq", "tipo": "arquivos", "origem": "logo", "rotulo": "Mande a logo atual", "ajuda": "PNG, JPG, SVG ou PDF", "mostraSe": { "id": "marca_logo", "valores": ["manter", "renovar"] } },
+        { "id": "marca_logo_arq", "tipo": "arquivos", "origem": "logo", "rotulo": "Mande a logo atual", "ajuda": "PNG, JPG, WEBP, SVG ou PDF", "mostraSe": { "id": "marca_logo", "valores": ["manter", "renovar"] } },
         { "id": "marca_logo_gosta", "tipo": "area", "rotulo": "O que você gosta e o que não gosta nela?", "placeholder": "Ex.: gosto da cor, mas o desenho parece antigo", "max": 400, "mostraSe": { "id": "marca_logo", "valores": ["renovar"] } },
         { "id": "marca_cores", "tipo": "cores", "rotulo": "Cores que combinam com o seu negócio", "ajuda": "Escolha até 3", "max": 3, "opcoes": [["preto", "Preto", "#111111"], ["branco", "Branco", "#f5f2ec"], ["cinza", "Cinza", "#8a8a8f"], ["azul", "Azul", "#2563eb"], ["verde", "Verde", "#16a34a"], ["vermelho", "Vermelho", "#dc2626"], ["laranja", "Laranja", "#f97316"], ["amarelo", "Amarelo", "#facc15"], ["roxo", "Roxo", "#7c3aed"], ["rosa", "Rosa", "#ec4899"], ["terroso", "Tons terrosos", "#9a6a43"], ["pastel", "Tons pastel", "#f4c7d9"], ["livre", "Deixo com vocês", ""]] },
         { "id": "marca_cores_evitar", "tipo": "texto", "rotulo": "Alguma cor que não pode ter?", "placeholder": "Ex.: verde, é a cor do concorrente", "max": 200 },
@@ -44,7 +44,7 @@
     },
     "redes": {
       "titulo": "Suas redes e o Google",
-      "sub": "Para o conteúdo ter constância e cara de verdade.",
+      "sub": "Para o seu conteúdo sair com constância e com a cara do seu negócio.",
       "perguntas": [
         { "id": "redes_onde", "tipo": "multi", "rotulo": "Onde você quer aparecer?", "opcoes": [["instagram", "Instagram"], ["google", "Perfil da Empresa no Google"], ["facebook", "Facebook"], ["tiktok", "TikTok"], ["linkedin", "LinkedIn"]] },
         { "id": "redes_instagram", "tipo": "texto", "rotulo": "Qual é o @ do Instagram?", "placeholder": "@suaempresa", "max": 80 },
