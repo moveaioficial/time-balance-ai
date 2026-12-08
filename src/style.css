@@ -114,7 +114,7 @@ section { position: relative; }
 [data-tema="claro"] .logo-esc { opacity: 0; }
 .topo-nav { display: flex; gap: clamp(20px, 2.6vw, 36px); font-size: 14px; color: var(--muted); transition: gap 0.6s var(--ease); }
 .topo.compacto .topo-nav { gap: 20px; }
-.topo-nav a { position: relative; padding: 6px 0; transition: color 0.2s; }
+.topo-nav a { position: relative; white-space: nowrap; padding: 6px 0; transition: color 0.2s; }
 .topo-nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: 0; height: 2px; background: var(--trilha); transition: right 0.35s var(--ease); }
 .topo-nav a:hover { color: var(--fg); }
 .topo-nav a:hover::after { right: 0; }
