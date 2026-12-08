@@ -63,6 +63,6 @@ export default defineConfig({
     minify: true, // código publicado minificado (Vite 8: Oxc)
     cssMinify: true,
     // duas páginas: a home e a da análise gratuita (link da bio do Instagram)
-    rollupOptions: { input: { main: "index.html", analise: "analise-gratuita/index.html" } },
+    rollupOptions: { input: { main: "index.html", analise: "analise-gratuita/index.html", briefing: "briefing/index.html" } },
   },
 });

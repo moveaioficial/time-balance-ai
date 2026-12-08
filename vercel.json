@@ -6,14 +6,15 @@
   "outputDirectory": "dist",
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/:rota(termos-de-uso|politica-de-privacidade|obrigado|analise-gratuita)/", "destination": "/:rota", "permanent": true },
+    { "source": "/:rota(termos-de-uso|politica-de-privacidade|obrigado|analise-gratuita|briefing)/", "destination": "/:rota", "permanent": true },
     { "source": "/exemplos/:caminho*", "destination": "/", "permanent": true }
   ],
   "rewrites": [
     { "source": "/termos-de-uso", "destination": "/termos-de-uso/index.html" },
     { "source": "/politica-de-privacidade", "destination": "/politica-de-privacidade/index.html" },
     { "source": "/obrigado", "destination": "/obrigado/index.html" },
-    { "source": "/analise-gratuita", "destination": "/analise-gratuita/index.html" }
+    { "source": "/analise-gratuita", "destination": "/analise-gratuita/index.html" },
+    { "source": "/briefing", "destination": "/briefing/index.html" }
   ],
   "headers": [
     {
