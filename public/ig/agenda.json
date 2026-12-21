@@ -70,5 +70,9 @@
   {
     "slug": "reel-betamax",
     "quando": "2027-01-05T18:30:00-03:00"
+  },
+  {
+    "slug": "reel-garrafa",
+    "quando": "2027-01-08T18:30:00-03:00"
   }
 ]
