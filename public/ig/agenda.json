@@ -106,5 +106,13 @@
   {
     "slug": "reel-space-jam",
     "quando": "2027-02-02T18:30:00-03:00"
+  },
+  {
+    "slug": "carrossel-blockbuster-netflix",
+    "quando": "2027-01-21T18:30:00-03:00"
+  },
+  {
+    "slug": "reel-dominos",
+    "quando": "2027-02-05T18:30:00-03:00"
   }
 ]
